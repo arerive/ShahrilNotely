@@ -733,18 +733,8 @@ function seedState(){
     {id:"p13",title:"Settings",icon:"⚙️",cover:"",parentId:null,favorite:true,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000,
       blocks:[
         B("settings-panel","")]},
-    {id:"p3",title:"Meeting Notes",icon:"📝",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-2*day,updatedAt:now-2*day,
-      blocks:[
-        B("text","<strong>Dec 22 sync</strong> · Attendees: Alex, Maya, Sam"),
-        B("h2","Decisions"),
-        B("bullet","Launch date moves to Jan 15 — quality over speed"),
-        B("bullet","Weekly demo every Friday, 15 minutes max"),
-        B("h2","Action items"),
-        B("todo","Maya: share design system v2 by Wednesday",{checked:true}),
-        B("todo","Sam: draft API migration plan"),
-        B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,homepageQuickLinksV1:true,removeDemoPagesV1:true,homepageTemplatesV1:true,removeRoadmapV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,homepageQuickLinksV1:true,removeDemoPagesV1:true,homepageTemplatesV1:true,removeRoadmapV1:true,removeUntitledMeetingV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -1001,6 +991,35 @@ function ensureRemoveRoadmap(){
   expandedSet.delete("p2");
 }
 ensureRemoveRoadmap();
+function ensureRemoveUntitledMeeting(){
+  if(state.removeUntitledMeetingV1)return;
+  state.removeUntitledMeetingV1=true;
+  const removed=[];
+  state.pages.forEach(function(pg){
+    const t=(pg.title||"").trim().toLowerCase();
+    if(pg.id==="p3"||t===""||t==="untitled")removed.push(pg.id);
+  });
+  if(!removed.length)return;
+  state.pages.forEach(function(pg){
+    if(removed.indexOf(pg.id)>=0)pg.trashed=true;
+    if(!pg.isDatabase&&pg.blocks){
+      (function strip(list){
+        for(let i=list.length-1;i>=0;i--){
+          const b=list[i];
+          if(b.type==="child-page"&&removed.indexOf(b.childId)>=0)list.splice(i,1);
+          else if(b.children)strip(b.children);
+        }
+      })(pg.blocks);
+    }
+  });
+  removed.forEach(function(id){expandedSet.delete(id);});
+  const cur=getPage(currentPageId);
+  if(!cur||cur.trashed){
+    const h=homePage();
+    if(h){currentPageId=h.id;state.currentPageId=h.id;}
+  }
+}
+ensureRemoveUntitledMeeting();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
