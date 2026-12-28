@@ -20,8 +20,11 @@ items, clear completed, with a progress count/bar — grouped under Today /
 Later this week. Pages created from templates get proper titles (e.g.
 "To do list") and are placed in the Personal Home submenu. To use the same
 workspace on another device, export it in Settings on one device and
-Import the file on the other (this static site has no server, so there is
-no automatic cross-device sync).
+Import the file on the other. For automatic sync, Settings also offers an
+optional GitHub Gist sync: paste a classic GitHub token with only the
+`gist` scope (stored only in that browser), enable Automatic sync, and
+changes copy between devices via a private gist (newest change wins;
+on other devices paste the same token + the Gist ID).
 
 > Note: this is a front-end demo site. Each visitor's edits save in **their own
 > browser** (localStorage). There is no server/database, so data does not sync
