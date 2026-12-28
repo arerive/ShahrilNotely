@@ -12,8 +12,7 @@ picture** (it replaces the home icon at the top of the homepage) and a
 **banner image** (shown across the top of the homepage instead of the gold &
 blue gradient). The calendar sits at the top of the homepage dashboard, and
 every tab starts empty — calendar, Tasks, Health & Fitness, Family &
-Lifestyle, Ibadah and Product Roadmap have no items yet; add your own in
-each tab. Below the homepage dashboard are all the templates (Blank page, To-do
+Lifestyle and Ibadah have no items yet; add your own in each tab. Below the homepage dashboard are all the templates (Blank page, To-do
 list, Meeting notes, Journal, Table database, Project board) — tap one to
 create a new page from it.
 
