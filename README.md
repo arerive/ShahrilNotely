@@ -15,14 +15,6 @@ every tab starts empty — calendar, Tasks, Health & Fitness, Family &
 Lifestyle, Ibadah, Product Roadmap and Reading List have no items yet; add
 your own in each tab.
 
-**Apple Calendar:** click **🍎 Apple** in a calendar block to either subscribe
-to the `calendar.ics` feed served alongside the site
-(`https://arerive.github.io/ShahrilNotely/calendar.ics` on GitHub Pages) or
-export all workspace events as an `.ics` file to import into Apple Calendar.
-This is a one-way export/subscription — the static site has no server for live
-two-way CalDAV sync, so events added in the browser are included when you
-export.
-
 > Note: this is a front-end demo site. Each visitor's edits save in **their own
 > browser** (localStorage). There is no server/database, so data does not sync
 > between devices or users.

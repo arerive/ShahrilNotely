@@ -1,10 +1,9 @@
 /* Shahril Workspace service worker: offline app shell, network-first pages. */
-const CACHE = "shahril-workspace-v1";
+const CACHE = "shahril-workspace-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./calendar.ics",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
@@ -56,7 +55,7 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
-  // Static assets (icons, manifest, calendar feed): cache, then network.
+  // Static assets (icons, manifest): cache, then network.
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (cached) {
       if (cached) return cached;
