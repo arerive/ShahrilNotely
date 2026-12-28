@@ -1,8 +1,11 @@
 # Notely — Notion-like website
 
 A single-file, Notion-style workspace website: block editor with slash commands,
-nested pages, databases (table + board views), search, sharing/comments UI,
-templates, and dark mode. No build step and no dependencies — just `index.html`.
+nested pages, databases (table + board views), a calendar table on the
+Personal Home homepage (or insert one anywhere with `/calendar`) with an
+editable schedule — database due dates plus your own events, edited in place —
+search, sharing/comments UI, templates, and dark mode. No build step and no
+dependencies — just `index.html`.
 
 > Note: this is a front-end demo site. Each visitor's edits save in **their own
 > browser** (localStorage). There is no server/database, so data does not sync

@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Notely — Notion-like workspace</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
 <style>
@@ -42,6 +45,7 @@ kbd{font-family:inherit;font-size:11px;color:var(--muted);background:var(--bg);b
 .side-nav{padding:2px 8px 8px;display:flex;flex-direction:column;gap:1px}
 .side-nav-btn{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:6px;font-size:14px;color:var(--text);text-align:left;width:100%}
 .side-nav-btn:hover{background:var(--hover)}
+.side-nav-btn.active{background:var(--hover);color:var(--text);font-weight:500}
 .side-nav-btn svg{color:var(--muted);flex:none}
 .side-nav-btn .sp{flex:1}
 .side-scroll{flex:1;overflow-y:auto;padding:4px 8px 12px}
@@ -177,6 +181,68 @@ kbd{font-family:inherit;font-size:11px;color:var(--muted);background:var(--bg);b
 .child-page-row:hover{background:var(--hover)}
 .child-page-row .cp-title{text-decoration:underline;text-underline-offset:3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .child-page-row .cp-arrow{color:var(--muted)}
+/* ---------- Calendar block ---------- */
+.calendar-block{margin-top:6px;border:1px solid var(--border);border-radius:12px;background:var(--card);overflow:hidden}
+.cal-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--border)}
+.cal-title{font-size:16px;font-weight:600;display:flex;gap:8px;align-items:center}
+.cal-title svg{color:var(--muted)}
+.cal-nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.cal-nav-btn{height:28px;min-width:28px;padding:0 8px;border-radius:6px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.cal-nav-btn:hover{background:var(--hover);color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border)}
+.cal-dow{padding:8px 0 6px;text-align:center;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:var(--faint);text-transform:uppercase;background:var(--bg2)}
+.cal-day{position:relative;min-height:54px;padding:7px 8px 6px;text-align:left;display:flex;flex-direction:column;gap:3px;background:var(--card);color:var(--text);border-radius:0;min-width:0;cursor:pointer}
+.cal-day:hover{background:var(--bg2)}
+.cal-day:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cal-day.outside{color:var(--faint);background:var(--bg2)}
+.cal-day.selected{background:var(--accent-bg)}
+.cal-num{font-size:13.5px;font-weight:500;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.cal-day.today .cal-num{background:var(--accent);color:#fff;font-weight:600}
+.cal-day.selected .cal-num{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cal-day.today.selected .cal-num{box-shadow:none}
+.cal-dots{display:flex;gap:3px;padding-left:5px}
+.cal-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.cal-dot.due{background:#e8a33d}
+.cal-mini{font-size:11px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:5px}
+.cal-day-btn{background:none;border:none;padding:0;align-self:flex-start;border-radius:50%;cursor:pointer}
+.cal-entry{display:block;width:100%;text-align:left;font-size:11px;line-height:1.35;padding:2px 5px;border-radius:4px;background:var(--accent-bg);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cal-entry:hover{filter:brightness(.97);text-decoration:underline;text-underline-offset:2px}
+.cal-entry.due{background:#fbf0e2}
+[data-theme="dark"] .cal-entry.due{background:#4d3319}
+.cal-entry.as-span{cursor:default}
+.cal-entry.as-span:hover{filter:none;text-decoration:none}
+.cal-more{font-size:10.5px;color:var(--faint);padding-left:5px}
+.cal-edit-input{flex:1;min-width:0;border:1px solid var(--accent);border-radius:6px;background:var(--input);color:var(--text);padding:5px 8px;font-size:13.5px;outline:none}
+.cal-icon-btn{width:26px;height:26px;border-radius:6px;color:var(--muted);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:none;border:none;cursor:pointer}
+.cal-icon-btn:hover{background:var(--hover);color:var(--text)}
+.cal-item-main{flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;color:var(--text);background:none;border:none;padding:0;cursor:pointer}
+.cal-item-main .cal-item-title{font-weight:500}
+.cal-item-main:hover .cal-item-title{text-decoration:underline;text-underline-offset:2px}
+.cal-agenda{padding:12px 14px 14px}
+.cal-agenda-title{font-size:13.5px;font-weight:600;margin-bottom:8px}
+.cal-today-tag{font-size:11px;font-weight:600;background:var(--accent);color:#fff;border-radius:9px;padding:2px 8px;margin-left:6px}
+.cal-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;background:var(--card);border:1px solid var(--border);margin-bottom:6px;font-size:13.5px;width:100%;text-align:left;color:var(--text)}
+button.cal-item:hover{border-color:var(--accent)}
+.cal-item-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.cal-item-dot.due{background:#e8a33d}
+.cal-item-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.cal-item-kind{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--accent-bg);color:var(--accent);flex:none}
+.cal-item-kind.due{background:#fbf0e2;color:#9a5a14}
+[data-theme="dark"] .cal-item-kind.due{background:#4d3319;color:#f2bc86}
+.cal-item-meta{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:42%}
+.cal-del{color:var(--faint);width:24px;height:24px;border-radius:5px;font-size:15px;flex:none;line-height:1}
+.cal-del:hover{background:var(--hover);color:var(--danger)}
+.cal-empty{color:var(--muted);font-size:13px;padding:2px 2px 6px}
+.cal-add-row{display:flex;gap:7px;margin-top:9px}
+.cal-add-input{flex:1;border:1px solid var(--border2);border-radius:7px;background:var(--input);padding:7px 10px;font-size:13.5px;outline:none;color:var(--text);min-width:0}
+.cal-add-input:focus{border-color:var(--accent)}
+.cal-add-btn{background:var(--accent);color:#fff;border-radius:7px;padding:7px 13px;font-size:13px;font-weight:500;flex:none}
+.cal-add-btn:hover{opacity:.9}
+@media (max-width:760px){
+  .cal-day{min-height:48px;padding:5px 5px}
+  .cal-entry{font-size:10px;padding:1px 4px}
+  .cal-item-meta{display:none}
+}
 .c-red{color:#c64b3f}.c-orange{color:#d97a1f}.c-yellow{color:#a87b00}.c-green{color:#3f8f4f}.c-blue{color:#2f7fc4}.c-purple{color:#7d5fc0}.c-pink{color:#c04b8a}.c-gray{color:#8a8782}
 [data-theme="dark"] .c-red{color:#e07a6b}[data-theme="dark"] .c-orange{color:#eba04f}[data-theme="dark"] .c-yellow{color:#e5c04e}[data-theme="dark"] .c-green{color:#6fc47f}[data-theme="dark"] .c-blue{color:#6db3e8}[data-theme="dark"] .c-purple{color:#a98fe0}[data-theme="dark"] .c-pink{color:#e07ab0}[data-theme="dark"] .c-gray{color:#a5a29c}
 .type-callout.c-red .block-main{background:#fbeaea}.type-callout.c-blue .block-main{background:#e7f0fa}.type-callout.c-green .block-main{background:#e9f5ec}.type-callout.c-yellow .block-main{background:#faf3dc}.type-callout.c-purple .block-main{background:#f0ebfa}.type-callout.c-pink .block-main{background:#faeaf3}.type-callout.c-orange .block-main{background:#fbf0e2}
@@ -376,6 +442,7 @@ td.row-handle button:hover{background:var(--hover)}
       <span class="ws-chev" id="wsChev"></span>
     </div>
     <div class="side-nav">
+      <button class="side-nav-btn" id="homeNavBtn" data-action="go-home"><span data-icon="home"></span>Home<span class="sp"></span></button>
       <button class="side-nav-btn" data-action="open-search"><span data-icon="search"></span>Search<span class="sp"></span><kbd>Ctrl K</kbd></button>
       <button class="side-nav-btn" data-action="open-updates"><span data-icon="clock"></span>Updates<span class="sp"></span><span class="dot-badge" id="updatesBadge">3</span></button>
       <button class="side-nav-btn" data-action="open-settings"><span data-icon="gear"></span>Settings &amp; members</button>
@@ -424,6 +491,11 @@ const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 function plain(html){const d=document.createElement("div");d.innerHTML=html||"";return d.textContent||"";}
 function timeAgo(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<50)return"just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";if(s<2592000)return Math.floor(s/86400)+"d ago";return new Date(ts).toLocaleDateString();}
 function fmtDate(ds){if(!ds)return"";try{return new Date(ds+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}catch(e){return ds;}}
+function isoFromDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayISO(){return isoFromDate(new Date());}
+function parseISODate(iso){const p=String(iso||"").slice(0,10).split("-").map(Number);if(p.length!==3||p.some(function(n){return isNaN(n);}))return new Date();return new Date(p[0],p[1]-1,p[2]);}
+function addDaysISO(iso,n){const d=parseISODate(iso);d.setDate(d.getDate()+n);return isoFromDate(d);}
+function shiftMonthCursor(cursor,delta){const p=String(cursor||todayISO().slice(0,7)).slice(0,7).split("-").map(Number);const d=new Date(p[0],(p[1]-1)+delta,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return this._m&&this._m[k];}},set(k,v){try{localStorage.setItem(k,v);}catch(e){(this._m=this._m||{})[k]=v;}},del(k){try{localStorage.removeItem(k);}catch(e){if(this._m)delete this._m[k];}}};
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}ta.remove();return ok;}}
 
@@ -431,6 +503,7 @@ function svgIcon(name,size){
   size=size||17;
   const P={
     search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    home:'<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
     chevR:'<path d="m9 6 6 6-6 6"/>',
@@ -489,7 +562,8 @@ const BLOCK_TYPES=[
   {type:"code",label:"Code",icon:"</>",desc:"Capture a code snippet",kw:"code snippet pre"},
   {type:"divider",label:"Divider",icon:"—",desc:"Visually divide blocks",kw:"divider hr line separator"},
   {type:"image",label:"Image",icon:"🖼",desc:"Add a colorful image block",kw:"image picture photo"},
-  {type:"table",label:"Table",icon:"▦",desc:"Add a simple table",kw:"table grid rows columns"}
+  {type:"table",label:"Table",icon:"▦",desc:"Add a simple table",kw:"table grid rows columns"},
+  {type:"calendar",label:"Calendar table",icon:"🗓",desc:"Month calendar with an editable schedule",kw:"calendar table month date schedule event planner agenda"}
 ];
 const SLASH_EXTRA=[
   {type:"page",label:"Page",icon:"📄",desc:"Embed a sub-page inside this page",kw:"page subpage embed"},
@@ -571,45 +645,12 @@ function seedState(){
     dbRow(bc,"Building a Second Brain",{r_status:"Finished",r_author:"Tiago Forte",r_rating:5}),
     dbRow(bc,"Deep Work",{r_status:"Not started",r_author:"Cal Newport",r_rating:""})]};
   const pages=[
-    {id:"p1",title:"Getting Started",icon:"👋",cover:GRADIENTS[0].css,parentId:null,favorite:true,trashed:false,locked:false,isDatabase:false,dbView:"table",
-      createdAt:now-20*day,updatedAt:now-3600000,comments:[
-        {id:uid(),author:"Maya Chen",text:"Love how the slash menu works here — try typing / anywhere in an empty block!",time:now-7200000},
-        {id:uid(),author:"Sam Lee",text:"The board view on Product Roadmap is my favourite part.",time:now-1800000}],
-      shares:[{name:"Alex Morgan",role:"Owner"},{name:"Maya Chen",role:"Can edit"},{name:"Sam Lee",role:"Can edit"}],
-      blocks:[
-        B("text","Welcome to <strong>Notely</strong> — a fully working Notion-style workspace. Everything you see is real: pages, blocks, databases, search, sharing, comments, even dark mode. It all saves locally in your browser."),
-        B("callout","Tip: press <strong>Ctrl + K</strong> anywhere to search every page, or type <strong>/</strong> in an empty block to insert something new."),
-        B("h1","Start with the basics"),
-        B("text","Click any text to edit it. Press <strong>Enter</strong> for a new block, <strong>Backspace</strong> on an empty block to delete it, and use <strong>Tab</strong> to indent lists. Select text to get the floating formatting toolbar."),
-        B("todo","Create a new page from the sidebar",{checked:true}),
-        B("todo","Hover a block and click ⋮⋮ to duplicate, delete, or restyle it"),
-        B("todo","Turn this Getting Started page into your own notes"),
-        B("h2","Things to try"),
-        B("bullet","Open <strong>Product Roadmap</strong> in the sidebar — flip between Table and Board views, drag cards between columns, and click a card to open its details."),
-        B("bullet","Type <code>#</code> + space for a heading, <code>-</code> + space for a bullet, <code>[]</code> + space for a to-do. Markdown shortcuts just work."),
-        B("numbered","Press the star in the top bar to favourite a page"),
-        B("numbered","Hit Share to invite teammates (or copy a link)"),
-        B("numbered","Toggle dark mode from Settings"),
-        B("toggle","Notion-style keyboard shortcuts hidden inside",{open:true,children:[
-          B("bullet","<strong>Ctrl / ⌘ + K</strong> — search everything"),
-          B("bullet","<strong>/</strong> — open the slash menu of block types"),
-          B("bullet","<strong>Enter</strong> — new block · <strong>↑ / ↓</strong> — move between blocks"),
-          B("bullet","<strong>Tab / Shift + Tab</strong> — indent and outdent"),
-          B("bullet","<strong>Esc</strong> — close menus and dialogs")]}),
-        B("h2","A place for everything"),
-        B("quote","The best note-taking system is the one you'll actually open every day."),
-        B("code",["const workspace = new Notely();","workspace.addPage('Ideas');","workspace.blocks.insert({ type: 'database', view: 'board' });","// everything saves automatically"].join("\n")),
-        B("divider",""),
-        B("image","A calm place to think — gradients are generated, no downloads needed.",{coverIdx:3,icon:"🌿"}),
-        B("table","",{rows:[["Feature","Where to find it","Status"],["Slash commands","Type / in any block","Done"],["Databases","Product Roadmap page","Done"],["Dark mode","Settings","Done"]]}),
-        B("child-page","",{childId:"p2"}),
-        B("text","Use <strong>Templates</strong> at the bottom of the sidebar to spin up meeting notes, journals and to-do pages in one click. Happy writing! 🧡")
-      ]},
     {id:"p2",title:"Product Roadmap",icon:"🚀",cover:GRADIENTS[1].css,parentId:null,favorite:true,trashed:false,locked:false,isDatabase:true,dbView:"board",database:roadmap,blocks:[],comments:[],shares:[],createdAt:now-18*day,updatedAt:now-day},
-    {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[4].css,parentId:null,favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
+    {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[4].css,parentId:null,favorite:true,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
       blocks:[
         B("h1","Good morning ☀️"),
-        B("text","Your home base. Quick links live below — click a sub-page, or press <strong>+</strong> next to this page in the sidebar to nest a new one."),
+        B("text","Your home base — this page opens whenever you click <strong>Home</strong>. The calendar table below shows what's due from your databases: click any day to see its schedule, click an entry right in the table to edit it, or add your own events underneath. Quick links follow."),
+        B("calendar","",{calEvents:{[isoFromDate(new Date(now))]:[{id:uid(),title:"Plan the day — check what's due"}],[isoFromDate(new Date(now+day))]:[{id:uid(),title:"Follow up on roadmap dates"}]}}),
         B("child-page","",{childId:"p5"}),
         B("child-page","",{childId:"p7"}),
         B("child-page","",{childId:"p6"}),
@@ -647,7 +688,7 @@ function seedState(){
         B("todo","Sam: draft API migration plan"),
         B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Alex's Workspace",theme:"light",currentPageId:"p1",expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -655,7 +696,7 @@ let state;
 try{const raw=store.get(STORAGE_KEY);state=raw?JSON.parse(raw):null;}catch(e){state=null;}
 if(!state||!Array.isArray(state.pages)||!state.pages.length)state=seedState();
 let expandedSet=new Set(state.expanded||[]);
-let ui={dbFilter:"",commentsOpen:false};
+let ui={dbFilter:"",commentsOpen:false,calEdit:null};
 let slash={open:false,blockId:null,query:"",selected:0,filtered:[]};
 let searchState={q:"",selected:0,results:[]};
 let dragBlockId=null,dragRowId=null,suppressBlockMenuUntil=0;
@@ -669,6 +710,53 @@ function curPage(){return getPage(currentPageId);}
 function visiblePages(){return state.pages.filter(p=>!p.trashed);}
 function childrenOf(parentId){return visiblePages().filter(p=>p.parentId===parentId);}
 function touch(page){page.updatedAt=Date.now();}
+function homePage(){return state.pages.find(p=>!p.trashed&&p.id==="p4")||state.pages.find(p=>!p.trashed&&(p.title||"").trim().toLowerCase()==="personal home")||null;}
+function ensureHomeCalendar(){
+  if(state.homeCalendarAdded)return;
+  state.homeCalendarAdded=true;
+  const home=homePage();if(!home||home.isDatabase)return;
+  home.blocks=home.blocks||[];
+  if(home.blocks.some(b=>b.type==="calendar"))return;
+  const t=todayISO();
+  const ev={};ev[t]=[{id:uid(),title:"Plan the day — check what's due"}];ev[addDaysISO(t,1)]=[{id:uid(),title:"Follow up on roadmap dates"}];
+  home.blocks.splice(Math.min(2,home.blocks.length),0,B("calendar","",{calEvents:ev}));
+}
+ensureHomeCalendar();
+function ensurePersonalHomeHomepage(){
+  if(state.personalHomeHomepageV1)return;
+  state.personalHomeHomepageV1=true;
+  state.workspaceName="Shahril Workspace";
+  const gs=state.pages.find(p=>p.id==="p1");
+  function stripChildRefs(list){
+    if(!Array.isArray(list))return;
+    for(let i=list.length-1;i>=0;i--){
+      const bl=list[i];
+      if(bl.type==="child-page"&&bl.childId===gs.id)list.splice(i,1);
+      else if(bl.children)stripChildRefs(bl.children);
+    }
+  }
+  if(gs){
+    state.pages.forEach(p=>{if(!p.isDatabase)stripChildRefs(p.blocks||[]);});
+    state.pages.forEach(p=>{if(p.parentId===gs.id)p.parentId=null;});
+    state.pages=state.pages.filter(p=>p!==gs);
+    expandedSet.delete(gs.id);
+  }
+  const home=homePage();
+  if(home){
+    (home.blocks||[]).forEach(function(bl){
+      if(bl.type==="text"&&bl.content==="Your home base. Quick links live below — click a sub-page, or press <strong>+</strong> next to this page in the sidebar to nest a new one."){
+        bl.content="Your home base — this page opens whenever you click <strong>Home</strong>. The calendar table below shows what's due from your databases: click any day to see its schedule, click an entry right in the table to edit it, or add your own events underneath. Quick links follow.";
+      }
+    });
+    home.favorite=true;
+    currentPageId=home.id;
+    state.currentPageId=home.id;
+  }else if(gs&&currentPageId===gs.id){
+    const first=state.pages.find(p=>!p.trashed);
+    if(first)currentPageId=first.id;
+  }
+}
+ensurePersonalHomeHomepage();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
@@ -760,6 +848,7 @@ function renderSidebar(){
   const trashCount=state.pages.filter(p=>p.trashed).length;
   const badge=$("#trashBadge");badge.textContent=trashCount;badge.classList.toggle("hidden",trashCount===0);
   $("#updatesBadge").classList.toggle("hidden",visiblePages().length===0);
+  const home=homePage();const homeBtn=$("#homeNavBtn");if(homeBtn)homeBtn.classList.toggle("active",!!home&&home.id===currentPageId);
 }
 
 /* ================= Topbar ================= */
@@ -808,7 +897,109 @@ function contentHTML(b,page,index,isFirst){
   if(b.type==="code")return'<pre class="block-content code-content" contenteditable="'+locked+'" spellcheck="false" data-ph="'+esc(ph)+'">'+esc(b.content||"")+"</pre>";
   return'<div class="block-content" contenteditable="'+locked+'" spellcheck="false" data-ph="'+esc(ph)+'">'+(b.content||"")+"</div>";
 }
+function calendarState(b){
+  const today=todayISO();
+  return{cursor:(b.calCursor||today.slice(0,7)).slice(0,7),selected:(b.calSelected||today).slice(0,10),today:today};
+}
+function calendarDBItems(){
+  const map={};
+  visiblePages().forEach(function(p){
+    if(!p.isDatabase||!p.database)return;
+    const cols=p.database.columns||[];
+    const titleCol=cols.find(c=>c.type==="title")||cols[0];
+    const dateCols=cols.filter(c=>c.type==="date");
+    const statusCol=cols.find(c=>c.type==="select");
+    (p.database.rows||[]).forEach(function(row){
+      const cells=row.cells||{};
+      dateCols.forEach(function(col){
+        const raw=String(cells[col.id]||"").slice(0,10);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return;
+        if(!map[raw])map[raw]=[];
+        map[raw].push({kind:"due",pageId:p.id,pageTitle:p.title||"Untitled",pageIcon:p.icon||"📄",rowId:row.id,title:String(cells[titleCol.id]||"").trim()||"Untitled",status:statusCol?String(cells[statusCol.id]||""):""});
+      });
+    });
+  });
+  return map;
+}
+function calendarItemsForDate(iso,b,dbMap){
+  const own=((b.calEvents&&b.calEvents[iso])||[]).map(function(ev){return{kind:"event",id:ev.id,title:ev.title||"",date:iso};});
+  return own.concat((dbMap&&dbMap[iso])||[]);
+}
+function calIsEditing(b,it){
+  const ed=ui.calEdit;if(!ed||ed.blockId!==b.id)return false;
+  if(it.kind==="due")return ed.kind==="due"&&ed.rowId===it.rowId&&ed.pageId===it.pageId;
+  return ed.kind==="event"&&ed.eventId===it.id;
+}
+function calEditRowHTML(b,it){
+  return'<input class="cal-edit-input" value="'+esc(it.title)+'" aria-label="Edit schedule entry">'
+    +'<button type="button" class="cal-icon-btn" data-action="cal-save-event" data-block-id="'+b.id+'" title="Save (Enter)" aria-label="Save">✓</button>'
+    +'<button type="button" class="cal-icon-btn" data-action="cal-cancel-edit" data-block-id="'+b.id+'" title="Cancel (Esc)" aria-label="Cancel">×</button>';
+}
+function calEditBtnHTML(b,it,date){
+  const attrs='data-action="cal-edit-event" data-block-id="'+b.id+'" data-date="'+date+'" data-ev-kind="'+it.kind+'"'+(it.kind==="due"?' data-page-id="'+it.pageId+'" data-row-id="'+it.rowId+'"':' data-event-id="'+it.id+'"');
+  return'<button type="button" class="cal-icon-btn" '+attrs+' title="Edit schedule entry" aria-label="Edit schedule entry">✎</button>';
+}
+function calendarHTML(b,page){
+  const st=calendarState(b);
+  const cp=st.cursor.split("-").map(Number);
+  const first=new Date(cp[0],cp[1]-1,1);
+  const start=new Date(cp[0],cp[1]-1,1-first.getDay());
+  const dbMap=calendarDBItems();
+  const monthLabel=first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const selDate=parseISODate(st.selected);
+  const selLabel=selDate.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  let h='<div class="calendar-block">';
+  h+='<div class="cal-head"><div class="cal-title">'+svgIcon("cal",17)+esc(monthLabel)+'</div>'
+    +'<div class="cal-nav">'
+    +'<button type="button" class="cal-nav-btn" data-action="cal-prev" data-block-id="'+b.id+'" title="Previous month" aria-label="Previous month">‹</button>'
+    +'<button type="button" class="cal-nav-btn" data-action="cal-today" data-block-id="'+b.id+'" title="Go to today">Today</button>'
+    +'<button type="button" class="cal-nav-btn" data-action="cal-next" data-block-id="'+b.id+'" title="Next month" aria-label="Next month">›</button>'
+    +'</div></div>';
+  h+='<div class="cal-grid" role="grid" aria-label="'+esc(monthLabel)+'">';
+  for(let i=0;i<7;i++){const d=new Date(2023,0,1+i);h+='<div class="cal-dow" role="columnheader">'+esc(d.toLocaleDateString(undefined,{weekday:"short"}))+'</div>';}
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const iso=isoFromDate(d);
+    const items=calendarItemsForDate(iso,b,dbMap);
+    let entries="";
+    if(items.length){
+      entries='<span class="cal-dots">'+items.slice(0,3).map(function(it){return'<span class="cal-dot'+(it.kind==="due"?" due":"")+'"></span>';}).join("")+'</span>';
+      items.slice(0,2).forEach(function(it){
+        if(page.locked){
+          entries+='<span class="cal-entry as-span'+(it.kind==="due"?" due":"")+'" title="'+esc(it.title)+'">'+esc(it.title)+'</span>';
+        }else{
+          const attrs='data-action="cal-edit-event" data-block-id="'+b.id+'" data-date="'+iso+'" data-ev-kind="'+it.kind+'"'+(it.kind==="due"?' data-page-id="'+it.pageId+'" data-row-id="'+it.rowId+'"':' data-event-id="'+it.id+'"');
+          entries+='<button type="button" class="cal-entry'+(it.kind==="due"?" due":"")+'" '+attrs+' title="Edit: '+esc(it.title)+'">'+esc(it.title)+'</button>';
+        }
+      });
+      if(items.length>2)entries+='<span class="cal-more">+'+(items.length-2)+' more</span>';
+    }
+    h+='<div role="gridcell" aria-label="'+esc(d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"}))+(items.length?" — "+items.length+" item"+(items.length>1?"s":""):"")+'" class="cal-day'+(d.getMonth()!==cp[1]-1?" outside":"")+(iso===st.today?" today":"")+(iso===st.selected?" selected":"")+'" data-action="cal-select-day" data-block-id="'+b.id+'" data-date="'+iso+'"><button type="button" class="cal-day-btn" data-action="cal-select-day" data-block-id="'+b.id+'" data-date="'+iso+'" aria-label="Select '+esc(d.toLocaleDateString(undefined,{month:"long",day:"numeric"}))+'"><span class="cal-num">'+d.getDate()+'</span></button>'+entries+'</div>';
+  }
+  h+='</div>';
+  const selItems=calendarItemsForDate(st.selected,b,dbMap);
+  h+='<div class="cal-agenda"><div class="cal-agenda-title">'+esc(selLabel)+(st.selected===st.today?'<span class="cal-today-tag">Today</span>':"")+'</div>';
+  if(selItems.length){
+    selItems.forEach(function(it){
+      if(calIsEditing(b,it)){
+        h+='<div class="cal-item"><span class="cal-item-dot'+(it.kind==="due"?" due":"")+'"></span>'+calEditRowHTML(b,it)+'<span class="cal-item-kind'+(it.kind==="due"?" due":"")+'">'+(it.kind==="due"?"Due":"Event")+'</span></div>';
+      }else if(it.kind==="event"){
+        h+='<div class="cal-item"><span class="cal-item-dot"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind">Event</span>'+(page.locked?"":calEditBtnHTML(b,it,it.date)+'<button type="button" class="cal-del" data-action="cal-delete-event" data-block-id="'+b.id+'" data-date="'+it.date+'" data-event-id="'+it.id+'" title="Delete event" aria-label="Delete event">×</button>')+'</div>';
+      }else{
+        h+='<div class="cal-item"><button type="button" class="cal-item-main" data-action="cal-open-due" data-page-id="'+it.pageId+'" data-row="'+it.rowId+'" title="Open '+esc(it.pageTitle)+'"><span class="cal-item-dot due"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind due">Due</span><span class="cal-item-meta">'+esc(it.pageIcon+" "+it.pageTitle)+(it.status?" · "+esc(it.status):"")+'</span></button>'+(page.locked?"":calEditBtnHTML(b,it,st.selected))+'</div>';
+      }
+    });
+  }else{
+    h+='<div class="cal-empty">Nothing scheduled for this day yet.</div>';
+  }
+  if(!page.locked){
+    h+='<div class="cal-add-row"><input class="cal-add-input" data-block-id="'+b.id+'" placeholder="Add an event for '+esc(selDate.toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'…" aria-label="New event title"><button type="button" class="cal-add-btn" data-action="cal-add-event" data-block-id="'+b.id+'">Add</button></div>';
+  }
+  h+='</div></div>';
+  return h;
+}
 function specialHTML(b,page){
+  if(b.type==="calendar")return calendarHTML(b,page);
   if(b.type==="divider")return'<div class="divider"><hr></div>';
   if(b.type==="image"){
     const g=GRADIENTS[b.coverIdx||0];
@@ -845,7 +1036,7 @@ function buildBlockEl(b,page,nums,index,isFirst){
     if(b.children&&b.children.length){
       main+='<div class="toggle-children"'+(b.open?"":" style=\"display:none\"")+"></div>";
     }
-  }else if(["divider","image","table","child-page","code"].includes(b.type)){
+  }else if(["divider","image","table","child-page","code","calendar"].includes(b.type)){
     main=specialHTML(b,page);
   }else{
     main=contentHTML(b,page,index,isFirst);
@@ -886,7 +1077,7 @@ function renderPage(){
   h+='<textarea id="pageTitle" rows="1" placeholder="Untitled" spellcheck="false"'+(page.locked?" readonly":"")+">"+esc(page.title||"")+"</textarea>";
   if(page.locked)h+='<div class="locked-banner">'+svgIcon("lock",15)+"<span>This page is locked. Unlock it from the <b>&nbsp;•••&nbsp;</b> menu to make changes.</span></div>";
   if(page.isDatabase){
-    h+='<div class="page-meta"><span>Created by <b>Alex Morgan</b></span><span>Database</span></div><div id="dbWrap"></div>';
+    h+='<div class="page-meta"><span>Created by <b>Shahril</b></span><span>Database</span></div><div id="dbWrap"></div>';
   }else{
     h+='<div class="page-meta"><span>Created <b>'+new Date(page.createdAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})+"</b></span><span>"+(((page.blocks||[]).length))+" blocks</span></div>";
     h+='<div id="blocks"></div>';
@@ -924,7 +1115,9 @@ function placeCaretStart(el){
 }
 function focusBlock(id,atStart){
   const el=blockEl(id);if(!el)return;
-  const target=el.querySelector(".block-content")||el;
+  const calInput=el.querySelector(".cal-add-input");
+  const target=el.querySelector(".block-content")||calInput||el;
+  if(target===calInput){target.focus();return;}
   if(atStart)placeCaretStart(target);else placeCaretEnd(target);
   if(target===el)el.focus();
 }
@@ -999,6 +1192,7 @@ function chooseSlashType(type,blockId){
   if(type==="table"&&(!b.rows||!b.rows.length))b.rows=[["Name","Detail","Done"],["","",""],["","",""]];
   if(type==="toggle")b.open=true;
   if(type==="code")b.content="";
+  if(type==="calendar"){b.calCursor=b.calCursor||todayISO().slice(0,7);b.calSelected=b.calSelected||todayISO();if(!b.calEvents)b.calEvents={};b.content="";}
   touch(page);save();renderBlocks();focusBlock(b.id);
 }
 
@@ -1199,6 +1393,7 @@ function removePageSubtree(page){
 }
 function navigate(id,focusTitle){
   const page=getPage(id);if(!page||page.trashed)return;
+  ui.calEdit=null;
   currentPageId=id;save();closePopover();closeModal();hideFormatBar();
   renderSidebar();renderPage();
   $("#pageScroll").scrollTop=0;
@@ -1335,7 +1530,7 @@ function updatesHTML(){
   return h+"</div>";
 }
 function shareHTML(page){
-  if(!page.shares||!page.shares.length)page.shares=[{name:"Alex Morgan",role:"Owner"}];
+  if(!page.shares||!page.shares.length)page.shares=[{name:"Shahril",role:"Owner"}];
   const link="https://notely.app/"+page.id;
   let h='<button class="modal-x" data-action="close-modal">'+svgIcon("x",16)+"</button><div class=\"modal-pad\">"
     +'<h2 class="modal-title">Share “'+esc(page.title||"Untitled")+'”</h2><p class="modal-sub">Anyone with the link can view this page.</p>'
@@ -1427,6 +1622,10 @@ function handleAction(action,el,e){
     case"toggle-sidebar":$("#app").classList.toggle("sidebar-hidden");return;
     case"scroll-top":$("#pageScroll").scrollTo({top:0,behavior:"smooth"});return;
     case"navigate":navigate(pageId);return;
+    case"go-home":{
+      const home=homePage()||visiblePages()[0];
+      if(!home){toast("No pages yet — create one from the sidebar");return;}
+      navigate(home.id);return;}
     case"navigate-close":closeModal();navigate(pageId);return;
     case"toggle-expand":{
       e.stopPropagation();
@@ -1485,7 +1684,7 @@ function handleAction(action,el,e){
     case"reset-data":{
       if(!el.dataset.armed){el.dataset.armed="1";el.classList.add("armed");el.textContent="Click again to confirm reset";return;}
       store.del(STORAGE_KEY);state=seedState();expandedSet=new Set(state.expanded||[]);
-      currentPageId=state.currentPageId;ui.dbFilter="";closeModal();save();renderAll();
+      currentPageId=state.currentPageId;ui.dbFilter="";ui.calEdit=null;closeModal();save();renderAll();
       toast("Workspace reset to demo content");return;}
     case"page-menu":{
       const p=getPage(pageId);if(p)openPopover(pageMenuHTML(p),el,{width:250,alignRight:true});return;}
@@ -1585,6 +1784,7 @@ function handleAction(action,el,e){
       if(t==="table"&&(!b.rows||!b.rows.length))b.rows=[["","",""],["","",""]];
       if(t==="toggle"){b.open=true;if(!b.children)b.children=[];}
       if(t==="todo")b.checked=false;
+      if(t==="calendar"){b.calCursor=b.calCursor||todayISO().slice(0,7);b.calSelected=b.calSelected||todayISO();if(!b.calEvents)b.calEvents={};b.content="";}
       touch(page);save();renderBlocks();focusBlock(b.id);return;}
     case"set-block-color":{
       if(guardLocked())return;
@@ -1613,6 +1813,77 @@ function handleAction(action,el,e){
       if(guardLocked())return;
       const b=findBlock(page,el.dataset.blockId);if(!b||!b.rows)return;
       b.rows.forEach(r=>r.push(""));touch(page);save();renderBlocks();return;}
+    /* calendar */
+    case"cal-prev":case"cal-next":{
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      const st=calendarState(b);
+      b.calCursor=shiftMonthCursor(st.cursor,action==="cal-next"?1:-1);
+      b.calSelected=st.selected;
+      ui.calEdit=null;
+      touch(page);save();renderBlocks();return;}
+    case"cal-today":{
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      b.calCursor=todayISO().slice(0,7);b.calSelected=todayISO();
+      ui.calEdit=null;
+      touch(page);save();renderBlocks();return;}
+    case"cal-select-day":{
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      b.calSelected=el.dataset.date;b.calCursor=el.dataset.date.slice(0,7);
+      ui.calEdit=null;
+      touch(page);save();renderBlocks();return;}
+    case"cal-edit-event":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      const date=el.dataset.date||calendarState(b).selected;
+      ui.calEdit={blockId:b.id,date:date,kind:el.dataset.evKind||"event",eventId:el.dataset.eventId||"",pageId:el.dataset.pageId||"",rowId:el.dataset.rowId||""};
+      b.calSelected=date;b.calCursor=date.slice(0,7);
+      touch(page);save();renderBlocks();
+      const inp=document.querySelector(".cal-edit-input");if(inp){inp.focus();inp.select();}
+      return;}
+    case"cal-save-event":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      const itemWrap=el.closest&&el.closest(".cal-item");
+      const inp=(itemWrap&&itemWrap.querySelector(".cal-edit-input"))||document.querySelector(".cal-edit-input");
+      const title=inp?inp.value.trim():"";
+      if(!title){toast("Schedule entry can't be empty");if(inp)inp.focus();return;}
+      const ed=ui.calEdit;
+      if(ed&&ed.kind==="due"){
+        const dbPage=getPage(ed.pageId);
+        if(dbPage&&dbPage.database){
+          const db=dbPage.database;
+          const titleCol=db.columns.find(c=>c.type==="title")||db.columns[0];
+          const row=db.rows.find(r=>r.id===ed.rowId);
+          if(row&&titleCol){row.cells[titleCol.id]=title;touch(dbPage);}
+        }
+      }else{
+        const date=ed?ed.date:calendarState(b).selected;
+        const ev=((b.calEvents&&b.calEvents[date])||[]).find(function(x){return x.id===(ed?ed.eventId:"");});
+        if(ev)ev.title=title;
+      }
+      ui.calEdit=null;
+      touch(page);save();renderBlocks();return;}
+    case"cal-cancel-edit":ui.calEdit=null;renderBlocks();return;
+    case"cal-add-event":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      const wrap=blockEl(b.id);const inp=wrap&&wrap.querySelector(".cal-add-input");
+      const title=inp?inp.value.trim():"";
+      if(!title){if(inp)inp.focus();toast("Type an event name first");return;}
+      const st=calendarState(b);
+      if(!b.calEvents)b.calEvents={};
+      if(!b.calEvents[st.selected])b.calEvents[st.selected]=[];
+      b.calEvents[st.selected].push({id:uid(),title:title});
+      touch(page);save();renderBlocks();
+      const nw=blockEl(b.id);const ni=nw&&nw.querySelector(".cal-add-input");if(ni)ni.focus();
+      return;}
+    case"cal-delete-event":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      const date=el.dataset.date;
+      if(b.calEvents&&b.calEvents[date])b.calEvents[date]=b.calEvents[date].filter(function(ev){return ev.id!==el.dataset.eventId;});
+      touch(page);save();renderBlocks();return;}
+    case"cal-open-due":navigate(el.dataset.pageId);return;
     /* format */
     case"format":{
       if(guardLocked())return;
@@ -1918,6 +2189,9 @@ document.addEventListener("keydown",e=>{
     else if(e.key==="Escape"){closeModal();}
     return;
   }
+  if(t.classList&&t.classList.contains("cal-edit-input")&&e.key==="Escape"){
+    e.preventDefault();ui.calEdit=null;renderBlocks();return;
+  }
   if(e.key==="Escape"){
     if(slash.open){closeSlash();return;}
     if(!popover.classList.contains("hidden")){closePopover();return;}
@@ -1937,6 +2211,20 @@ document.addEventListener("keydown",e=>{
   if(t.id==="newSelectOption"&&e.key==="Enter"){
     e.preventDefault();
     const btn=$('[data-action="add-select-option"]');if(btn)handleAction("add-select-option",btn,e);
+    return;
+  }
+  if(t.classList&&t.classList.contains("cal-add-input")&&e.key==="Enter"){
+    e.preventDefault();
+    const calWrap=t.closest&&t.closest(".calendar-block");
+    const btn=calWrap&&calWrap.querySelector('[data-action="cal-add-event"]');
+    if(btn)handleAction("cal-add-event",btn,e);
+    return;
+  }
+  if(t.classList&&t.classList.contains("cal-edit-input")&&e.key==="Enter"){
+    e.preventDefault();
+    const itemWrap=t.closest&&t.closest(".cal-item");
+    const btn=(itemWrap&&itemWrap.querySelector('[data-action="cal-save-event"]'))||document.querySelector('[data-action="cal-save-event"]');
+    if(btn)handleAction("cal-save-event",btn,e);
     return;
   }
   if(t.id==="pageTitle"){
