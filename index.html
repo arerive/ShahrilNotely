@@ -515,7 +515,6 @@ td.row-handle button:hover{background:var(--hover)}
       <button class="side-nav-btn" data-action="open-settings"><span data-icon="gear"></span>Settings &amp; members</button>
     </div>
     <div class="side-scroll">
-      <div id="favWrap"></div>
       <div class="side-section-head"><span>Private</span><button data-action="new-page-blank" title="New page">+</button></div>
       <div id="pageTree"></div>
     </div>
@@ -1103,9 +1102,6 @@ function renderSidebar(){
   $("#wsName").textContent=state.workspaceName||"Workspace";
   const wsAv=$("#wsAvatar");
   if(state.profilePic)wsAv.innerHTML='<img class="ws-avatar-pic" src="'+esc(state.profilePic)+'" alt="">';else wsAv.textContent=(state.workspaceName||"W").trim().charAt(0).toUpperCase();
-  const favWrap=$("#favWrap");
-  const favs=visiblePages().filter(p=>p.favorite);
-  favWrap.innerHTML=favs.length?'<div class="side-section-head"><span>Favorites</span></div>'+favs.map(p=>pageItemHTML(p,0,false)).join(""):"";
   const tree=$("#pageTree");tree.innerHTML="";
   renderTree(null,0,tree);
   if(!childrenOf(null).length)tree.innerHTML='<div class="side-empty">No pages yet. Create one below.</div>';
