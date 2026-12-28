@@ -661,7 +661,7 @@ function templateBlocks(kind){
     B("h1","Today's focus"),
     B("todo","Plan the day in 5 minutes",{checked:true}),
     B("todo","Deep work block — no meetings"),
-    B("todo","Review priorities and update the roadmap"),
+    B("todo","Review priorities and update your plans"),
     B("h2","Later this week"),
     B("todo","Follow up with the team"),
     B("todo","Wrap up loose ends")];
@@ -687,16 +687,8 @@ function templateBlocks(kind){
 }
 function seedState(){
   const now=Date.now(),day=86400000;
-  const roadmapCols=[
-    {id:"c_status",name:"Status",type:"select",options:["Not started","In progress","Done"]},
-    {id:"c_priority",name:"Priority",type:"select",options:["High","Medium","Low"]},
-    {id:"c_effort",name:"Effort",type:"number",options:[]},
-    {id:"c_due",name:"Due",type:"date",options:[]},
-    {id:"c_owner",name:"Owner",type:"person",options:[]}];
   function dbRow(cols,title,vals){const cells={};cols.forEach(c=>cells[c.id]="");cells[cols[0].id]=title;Object.assign(cells,vals||{});return{id:uid(),cells:cells};}
   const colsWithTitle=function(cols){return[{id:"c_name",name:"Name",type:"title",options:[]}].concat(cols);};
-  const rc=colsWithTitle(roadmapCols);
-  const roadmap={columns:rc,rows:[]};
   const _seedDate=new Date(now);
   const _plus=function(n){return isoFromDate(new Date(now+n*day));};
   const _monthEnd=isoFromDate(new Date(_seedDate.getFullYear(),_seedDate.getMonth()+1,0));
@@ -726,7 +718,6 @@ function seedState(){
     {id:"i_notes",name:"Notes",type:"text",options:[]}]);
   const ibadahDB={columns:ibadahCols,rows:[]};
   const pages=[
-    {id:"p2",title:"Product Roadmap",icon:"🚀",cover:GRADIENTS[1].css,parentId:null,favorite:true,trashed:false,locked:false,isDatabase:true,dbView:"board",database:roadmap,blocks:[],comments:[],shares:[],createdAt:now-18*day,updatedAt:now-day},
     {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[10].css,parentId:null,favorite:true,trashed:false,locked:true,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
       blocks:[
         B("home-dashboard",""),
@@ -753,7 +744,7 @@ function seedState(){
         B("todo","Sam: draft API migration plan"),
         B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,homepageQuickLinksV1:true,removeDemoPagesV1:true,homepageTemplatesV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,homepageQuickLinksV1:true,removeDemoPagesV1:true,homepageTemplatesV1:true,removeRoadmapV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -788,7 +779,7 @@ function ensureHomeCalendar(){
   home.blocks=home.blocks||[];
   if(home.blocks.some(b=>b.type==="calendar"))return;
   const t=todayISO();
-  const ev={};ev[t]=[{id:uid(),title:"Plan the day — check what's due"}];ev[addDaysISO(t,1)]=[{id:uid(),title:"Follow up on roadmap dates"}];
+  const ev={};ev[t]=[{id:uid(),title:"Plan the day — check what's due"}];ev[addDaysISO(t,1)]=[{id:uid(),title:"Follow up on due dates"}];
   home.blocks.splice(Math.min(2,home.blocks.length),0,B("calendar","",{calEvents:ev}));
 }
 ensureHomeCalendar();
@@ -992,6 +983,24 @@ function ensureHomepageTemplates(){
     home.blocks.push(B("template-links",""));
 }
 ensureHomepageTemplates();
+function ensureRemoveRoadmap(){
+  if(state.removeRoadmapV1)return;
+  state.removeRoadmapV1=true;
+  state.pages.forEach(function(pg){
+    if(pg.id==="p2")pg.trashed=true;
+    if(!pg.isDatabase&&pg.blocks){
+      (function strip(list){
+        for(let i=list.length-1;i>=0;i--){
+          const b=list[i];
+          if(b.type==="child-page"&&b.childId==="p2")list.splice(i,1);
+          else if(b.children)strip(b.children);
+        }
+      })(pg.blocks);
+    }
+  });
+  expandedSet.delete("p2");
+}
+ensureRemoveRoadmap();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
