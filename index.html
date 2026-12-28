@@ -1736,6 +1736,7 @@ function navigate(id,focusTitle){
   const page=getPage(id);if(!page||page.trashed)return;
   ui.calEdit=null;
   currentPageId=id;save();closePopover();closeModal();hideFormatBar();
+  if(window.innerWidth<760)$("#app").classList.add("sidebar-hidden");
   renderSidebar();renderPage();
   $("#pageScroll").scrollTop=0;
   try{history.replaceState(null,"","#"+id);}catch(e){}
@@ -1974,11 +1975,17 @@ function handleAction(action,el,e){
   switch(action){
     case"toggle-sidebar":$("#app").classList.toggle("sidebar-hidden");return;
     case"scroll-top":$("#pageScroll").scrollTo({top:0,behavior:"smooth"});return;
-    case"navigate":navigate(pageId);return;
+    case"navigate":{
+      const fromSidebar=el.closest&&el.closest("#sidebar");
+      navigate(pageId);
+      if(fromSidebar)$("#app").classList.add("sidebar-hidden");
+      return;}
     case"go-home":{
       const home=homePage()||visiblePages()[0];
       if(!home){toast("No pages yet — create one from the sidebar");return;}
-      navigate(home.id);return;}
+      navigate(home.id);
+      $("#app").classList.add("sidebar-hidden");
+      return;}
     case"navigate-close":closeModal();navigate(pageId);return;
     case"toggle-expand":{
       e.stopPropagation();
