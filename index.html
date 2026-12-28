@@ -250,6 +250,37 @@ button.cal-item:hover{border-color:var(--accent)}
 .add-block-end{display:block;width:100%;text-align:left;color:var(--faint);font-size:14px;padding:26px 2px;border-radius:6px}
 .add-block-end:hover{color:var(--muted)}
 
+/* ---------- Homepage dashboard (read-only) ---------- */
+.home-dashboard{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.dash-card{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:14px 15px;min-width:0}
+.dash-wide{grid-column:1/-1}
+.dash-card h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.dash-count{font-size:12px;color:var(--muted);font-weight:500;margin-left:auto;text-align:right}
+.dash-item{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--border);font-size:13.5px}
+.dash-item:last-child{border-bottom:none}
+.dash-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.dash-dot.due{background:#e8a33d}
+.dash-dot.meeting{background:#2383e2}
+.dash-dot.travel{background:#3f9e5f}
+.dash-item-title{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--accent-bg);color:var(--accent);flex:none;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-badge.due{background:#fbf0e2;color:#9a5a14}
+[data-theme="dark"] .dash-badge.due{background:#4d3319;color:#f2bc86}
+.dash-date{color:var(--muted);font-size:12px;flex:none}
+.dash-date.overdue{color:var(--danger);font-weight:600}
+.dash-empty{color:var(--muted);font-size:13px;padding:6px 2px;line-height:1.5}
+.dash-big{font-size:17px;font-weight:600;line-height:1.35;margin:2px 0 6px}
+.dash-sub{color:var(--muted);font-size:12.5px}
+.dash-rank{width:22px;height:22px;border-radius:50%;background:var(--hover);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.dash-note{grid-column:1/-1;color:var(--faint);font-size:12.5px;padding:2px 4px;line-height:1.5}
+.dash-card .calendar-block{margin-top:0;border:none}
+.cal-cat-select{border:1px solid var(--border2);border-radius:7px;background:var(--input);color:var(--text);padding:6px 8px;font-size:13px;outline:none;max-width:175px;flex:none}
+.cal-cat-select:focus{border-color:var(--accent)}
+@media (max-width:760px){
+  .home-dashboard{grid-template-columns:1fr}
+  .cal-cat-select{max-width:128px}
+}
+
 /* ---------- Database ---------- */
 .db-wrap{margin-top:14px}
 .db-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -644,20 +675,72 @@ function seedState(){
     dbRow(bc,"The Design of Everyday Things",{r_status:"Reading",r_author:"Don Norman",r_rating:4}),
     dbRow(bc,"Building a Second Brain",{r_status:"Finished",r_author:"Tiago Forte",r_rating:5}),
     dbRow(bc,"Deep Work",{r_status:"Not started",r_author:"Cal Newport",r_rating:""})]};
+  const _seedDate=new Date(now);
+  const _plus=function(n){return isoFromDate(new Date(now+n*day));};
+  const _monthEnd=isoFromDate(new Date(_seedDate.getFullYear(),_seedDate.getMonth()+1,0));
+  const _fridayDelta=((5-_seedDate.getDay())+7)%7||7;
+  const taskCols=colsWithTitle([
+    {id:"t_status",name:"Status",type:"select",options:["Not started","In progress","Done"]},
+    {id:"t_priority",name:"Priority",type:"select",options:["High","Medium","Low"]},
+    {id:"t_due",name:"Due",type:"date",options:[]},
+    {id:"t_category",name:"Category",type:"select",options:["General","Follow-up","Goal","Reminder"]}]);
+  const tasksDB={columns:taskCols,rows:[
+    dbRow(taskCols,"Prepare meeting agenda for project sync",{t_status:"In progress",t_priority:"High",t_due:_plus(0),t_category:"General"}),
+    dbRow(taskCols,"Follow up with client on quotation",{t_status:"In progress",t_priority:"Medium",t_due:_plus(0),t_category:"Follow-up"}),
+    dbRow(taskCols,"Launch Shahril Workspace website",{t_status:"In progress",t_priority:"High",t_due:_monthEnd,t_category:"Goal"}),
+    dbRow(taskCols,"Pay electricity and water bills",{t_status:"Not started",t_priority:"High",t_due:_plus(3),t_category:"Reminder"}),
+    dbRow(taskCols,"Review monthly household budget",{t_status:"Not started",t_priority:"Medium",t_due:_plus(2),t_category:"General"}),
+    dbRow(taskCols,"Renew car insurance and road tax",{t_status:"Not started",t_priority:"Low",t_due:_plus(10),t_category:"General"}),
+    dbRow(taskCols,"Weekly family planning review",{t_status:"Done",t_priority:"Low",t_due:_plus(-1),t_category:"General"})]};
+  const healthCols=colsWithTitle([
+    {id:"h_category",name:"Category",type:"select",options:["Gym workout","Cardio","Walking","Weight tracking"]},
+    {id:"h_status",name:"Status",type:"select",options:["Planned","Done"]},
+    {id:"h_date",name:"Date",type:"date",options:[]},
+    {id:"h_value",name:"Duration (min) / Weight (kg)",type:"number",options:[]}]);
+  const healthDB={columns:healthCols,rows:[
+    dbRow(healthCols,"Upper body gym session",{h_category:"Gym workout",h_status:"Planned",h_date:_plus(1),h_value:60}),
+    dbRow(healthCols,"Evening walk — 30 minutes",{h_category:"Walking",h_status:"Done",h_date:_plus(0),h_value:30}),
+    dbRow(healthCols,"Weekly weigh-in",{h_category:"Weight tracking",h_status:"Planned",h_date:_plus(0),h_value:""}),
+    dbRow(healthCols,"Cardio — cycling session",{h_category:"Cardio",h_status:"Planned",h_date:_plus(2),h_value:25}),
+    dbRow(healthCols,"Core workout",{h_category:"Gym workout",h_status:"Done",h_date:_plus(-1),h_value:20})]};
+  const familyCols=colsWithTitle([
+    {id:"f_category",name:"Category",type:"select",options:["Family schedule","School activity","Family commitment","Travel","Home management","Important date"]},
+    {id:"f_status",name:"Status",type:"select",options:["Planned","Done"]},
+    {id:"f_date",name:"Date",type:"date",options:[]},
+    {id:"f_notes",name:"Notes",type:"text",options:[]}]);
+  const familyDB={columns:familyCols,rows:[
+    dbRow(familyCols,"Family dinner gathering",{f_category:"Family schedule",f_status:"Planned",f_date:_plus(0),f_notes:""}),
+    dbRow(familyCols,"Parent-teacher meeting at school",{f_category:"School activity",f_status:"Planned",f_date:_plus(3),f_notes:""}),
+    dbRow(familyCols,"Attend family wedding reception",{f_category:"Family commitment",f_status:"Planned",f_date:_plus(12),f_notes:""}),
+    dbRow(familyCols,"Family vacation trip planning",{f_category:"Travel",f_status:"Planned",f_date:_plus(14),f_notes:"Plan itinerary and bookings"}),
+    dbRow(familyCols,"Service aircond and house cleaning",{f_category:"Home management",f_status:"Planned",f_date:_plus(5),f_notes:""}),
+    dbRow(familyCols,"Important family date — anniversary celebration",{f_category:"Important date",f_status:"Planned",f_date:_plus(10),f_notes:""})]};
+  const ibadahCols=colsWithTitle([
+    {id:"i_type",name:"Type",type:"select",options:["Quran reading","Book reading"]},
+    {id:"i_status",name:"Status",type:"select",options:["In progress","Done"]},
+    {id:"i_date",name:"Date",type:"date",options:[]},
+    {id:"i_notes",name:"Notes",type:"text",options:[]}]);
+  const ibadahDB={columns:ibadahCols,rows:[
+    dbRow(ibadahCols,"Daily Quran reading portion",{i_type:"Quran reading",i_status:"In progress",i_date:_plus(0),i_notes:""}),
+    dbRow(ibadahCols,"Book reading — current book, 20 pages",{i_type:"Book reading",i_status:"In progress",i_date:_plus(0),i_notes:"Continue where you left off"}),
+    dbRow(ibadahCols,"Quran reading — Friday family reading",{i_type:"Quran reading",i_status:"Planned",i_date:_plus(_fridayDelta),i_notes:""}),
+    dbRow(ibadahCols,"Finish current book chapter",{i_type:"Book reading",i_status:"Planned",i_date:_plus(2),i_notes:""})]};
   const pages=[
     {id:"p2",title:"Product Roadmap",icon:"🚀",cover:GRADIENTS[1].css,parentId:null,favorite:true,trashed:false,locked:false,isDatabase:true,dbView:"board",database:roadmap,blocks:[],comments:[],shares:[],createdAt:now-18*day,updatedAt:now-day},
-    {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[4].css,parentId:null,favorite:true,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
+    {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[4].css,parentId:null,favorite:true,trashed:false,locked:true,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
       blocks:[
-        B("h1","Good morning ☀️"),
-        B("text","Your home base — this page opens whenever you click <strong>Home</strong>. The calendar table below shows what's due from your databases: click any day to see its schedule, click an entry right in the table to edit it, or add your own events underneath. Quick links follow."),
-        B("calendar","",{calEvents:{[isoFromDate(new Date(now))]:[{id:uid(),title:"Plan the day — check what's due"}],[isoFromDate(new Date(now+day))]:[{id:uid(),title:"Follow up on roadmap dates"}]}}),
+        B("home-dashboard",""),
         B("child-page","",{childId:"p5"}),
         B("child-page","",{childId:"p7"}),
-        B("child-page","",{childId:"p6"}),
-        B("h2","Today"),
-        B("todo","Morning pages — 10 minutes of free writing",{checked:true}),
-        B("todo","Plan the Kyoto trip budget"),
-        B("todo","Call mum") ]},
+        B("child-page","",{childId:"p6"}) ]},
+    {id:"p8",title:"Tasks",icon:"✅",cover:"",parentId:null,favorite:true,trashed:false,locked:false,isDatabase:true,dbView:"table",database:tasksDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000},
+    {id:"p9",title:"Health & Fitness",icon:"🏃",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:healthDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
+    {id:"p10",title:"Family & Lifestyle",icon:"🧑‍🧑‍🧒",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:familyDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
+    {id:"p11",title:"Ibadah",icon:"🌙",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:ibadahDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
+    {id:"p12",title:"Calendar",icon:"🗓️",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000,
+      blocks:[
+        B("text","Your monthly calendar. Add <strong>meeting appointments</strong> and <strong>travel schedules</strong> below — they appear here, in the calendar table, and in the homepage Today schedule. Export to Apple Calendar with the 🍎 button."),
+        B("calendar","",{calEvents:{[_plus(0)]:[{id:uid(),title:"Project sync meeting",cat:"Meeting"}],[ _plus(4)]:[{id:uid(),title:"Travel planning — confirm itinerary",cat:"Travel"}],[ _plus(7)]:[{id:uid(),title:"Client appointment",cat:"Meeting"}]}})]},
     {id:"p5",title:"Travel Plans — Kyoto",icon:"✈️",cover:GRADIENTS[3].css,parentId:"p4",favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-9*day,updatedAt:now-3*day,
       blocks:[
         B("text","Five days in Kyoto — temples, ramen, and one very serious stationery shopping list."),
@@ -688,7 +771,7 @@ function seedState(){
         B("todo","Sam: draft API migration plan"),
         B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -757,6 +840,68 @@ function ensurePersonalHomeHomepage(){
   }
 }
 ensurePersonalHomeHomepage();
+function ensureLifeTabs(){
+  if(state.homeDashboardV1)return;
+  state.homeDashboardV1=true;
+  const fresh=seedState();
+  const home=homePage();
+  const preservedEvents=[],preservedTodos=[];
+  if(home&&home.blocks){
+    home.blocks.forEach(function(b){
+      if(b.type==="calendar"&&b.calEvents){Object.keys(b.calEvents).forEach(function(dt){(b.calEvents[dt]||[]).forEach(function(ev){preservedEvents.push({date:dt,ev:ev});});});}
+      if(b.type==="todo"){const t=plain(b.content||"").trim();if(t)preservedTodos.push({title:t,checked:!!b.checked});}
+    });
+  }
+  const toInsert=fresh.pages.filter(function(fp){return ["p8","p9","p10","p11","p12"].indexOf(fp.id)>=0&&!state.pages.some(function(p){return p.id===fp.id||(!p.trashed&&(p.title||"").trim().toLowerCase()===fp.title.trim().toLowerCase());});});
+  if(home&&state.pages.indexOf(home)>=0){
+    const idx=state.pages.indexOf(home);
+    state.pages.splice.apply(state.pages,[idx+1,0].concat(toInsert));
+  }else{
+    toInsert.forEach(function(p){state.pages.push(p);});
+  }
+  if(preservedEvents.length){
+    const calPage=state.pages.find(p=>p.id==="p12")||state.pages.find(p=>!p.trashed&&(p.title||"").trim().toLowerCase()==="calendar");
+    const calBlock=calPage&&!calPage.isDatabase&&(calPage.blocks||[]).find(b=>b.type==="calendar");
+    if(calBlock){
+      if(!calBlock.calEvents)calBlock.calEvents={};
+      preservedEvents.forEach(function(pe){
+        if(!calBlock.calEvents[pe.date])calBlock.calEvents[pe.date]=[];
+        if(!calBlock.calEvents[pe.date].some(function(x){return x.id===pe.ev.id;}))calBlock.calEvents[pe.date].push(pe.ev);
+      });
+    }
+  }
+  if(preservedTodos.length){
+    const tp=namedDbPage("p8","Tasks");
+    if(tp&&tp.database){
+      const cols=tp.database.columns||[];
+      const titleCol=cols.find(c=>c.type==="title")||cols[0];
+      const statusCol=cols.find(c=>(c.name||"").toLowerCase().includes("status"));
+      const priorityCol=cols.find(c=>(c.name||"").toLowerCase().includes("priority"));
+      const dueCol=cols.find(c=>c.type==="date");
+      const catCol=cols.find(c=>(c.name||"").toLowerCase().includes("category"));
+      const existing=tp.database.rows.map(function(r){return String((r.cells||{})[titleCol.id]||"").trim().toLowerCase();});
+      preservedTodos.forEach(function(td){
+        if(existing.indexOf(td.title.toLowerCase())>=0)return;
+        const cells={};cols.forEach(function(c){cells[c.id]=c.type==="checkbox"?false:"";});
+        cells[titleCol.id]=td.title;
+        if(statusCol)cells[statusCol.id]=td.checked?"Done":"Not started";
+        if(priorityCol)cells[priorityCol.id]="Medium";
+        if(dueCol)cells[dueCol.id]=todayISO();
+        if(catCol)cells[catCol.id]="General";
+        tp.database.rows.push({id:uid(),cells:cells});
+      });
+    }
+  }
+  if(home){
+    const childLinks=(home.blocks||[]).filter(function(b){return b.type==="child-page";}).filter(function(b,i,arr){return arr.findIndex(function(x){return x.childId===b.childId;})===i;});
+    home.locked=true;
+    home.favorite=true;
+    home.blocks=[B("home-dashboard","")].concat(childLinks);
+    currentPageId=home.id;
+    state.currentPageId=home.id;
+  }
+}
+ensureLifeTabs();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
@@ -909,21 +1054,155 @@ function calendarDBItems(){
     const titleCol=cols.find(c=>c.type==="title")||cols[0];
     const dateCols=cols.filter(c=>c.type==="date");
     const statusCol=cols.find(c=>c.type==="select");
+    const catCol=cols.find(c=>c.type==="select"&&(c.name||"").toLowerCase()==="category")||cols.find(c=>c.type==="select"&&(c.name||"").toLowerCase()==="type");
     (p.database.rows||[]).forEach(function(row){
       const cells=row.cells||{};
       dateCols.forEach(function(col){
         const raw=String(cells[col.id]||"").slice(0,10);
         if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return;
         if(!map[raw])map[raw]=[];
-        map[raw].push({kind:"due",pageId:p.id,pageTitle:p.title||"Untitled",pageIcon:p.icon||"📄",rowId:row.id,title:String(cells[titleCol.id]||"").trim()||"Untitled",status:statusCol?String(cells[statusCol.id]||""):""});
+        map[raw].push({kind:"due",pageId:p.id,pageTitle:p.title||"Untitled",pageIcon:p.icon||"📄",rowId:row.id,title:String(cells[titleCol.id]||"").trim()||"Untitled",status:statusCol?String(cells[statusCol.id]||""):"",category:catCol?String(cells[catCol.id]||""):""});
       });
     });
   });
   return map;
 }
 function calendarItemsForDate(iso,b,dbMap){
-  const own=((b.calEvents&&b.calEvents[iso])||[]).map(function(ev){return{kind:"event",id:ev.id,title:ev.title||"",date:iso};});
+  const own=((b.calEvents&&b.calEvents[iso])||[]).map(function(ev){return{kind:"event",id:ev.id,title:ev.title||"",date:iso,cat:ev.cat||"General"};});
   return own.concat((dbMap&&dbMap[iso])||[]);
+}
+function calCatLabel(cat){
+  const c=String(cat||"General");
+  if(c.toLowerCase().startsWith("meeting"))return"Meeting";
+  if(c.toLowerCase().startsWith("travel"))return"Travel";
+  return c==="General"?"Event":c;
+}
+function mergedCalendarEventsMap(){
+  const map={},seen={};
+  visiblePages().forEach(function(p){
+    if(p.isDatabase)return;
+    (function walk(list){(list||[]).forEach(function(b){
+      if(b.type==="calendar"&&b.calEvents){
+        Object.keys(b.calEvents).forEach(function(date){
+          (b.calEvents[date]||[]).forEach(function(ev){
+            const k=date+"|"+(ev.id||ev.title);
+            if(seen[k])return;seen[k]=true;
+            if(!map[date])map[date]=[];
+            map[date].push(ev);
+          });
+        });
+      }
+      if(b.children)walk(b.children);
+    });})(p.blocks||[]);
+  });
+  return map;
+}
+function allDatedItems(){
+  const items=[],seen={};
+  function push(it){const k=it.date+"|"+it.uid;if(seen[k])return;seen[k]=true;items.push(it);}
+  visiblePages().forEach(function(p){
+    if(p.isDatabase)return;
+    (function walk(list){(list||[]).forEach(function(b){
+      if(b.type==="calendar"&&b.calEvents){
+        Object.keys(b.calEvents).forEach(function(date){(b.calEvents[date]||[]).forEach(function(ev){if(ev&&ev.title)push({date:date,title:ev.title,kind:"event",cat:ev.cat||"General",uid:String(ev.id||uid()),source:p.title||"Untitled"});});});
+      }
+      if(b.children)walk(b.children);
+    });})(p.blocks||[]);
+  });
+  const dbMap=calendarDBItems();
+  Object.keys(dbMap).forEach(function(date){dbMap[date].forEach(function(it){
+    push({date:date,title:it.title,kind:"due",cat:it.category||"",uid:it.pageId+"-"+it.rowId+"-"+date,source:it.pageTitle,pageId:it.pageId,rowId:it.rowId,status:it.status||""});
+  });});
+  items.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.title<b.title?-1:a.title>b.title?1:0);});
+  return items;
+}
+function namedDbPage(id,title){
+  return state.pages.find(p=>!p.trashed&&p.id===id)||state.pages.find(p=>!p.trashed&&p.isDatabase&&(p.title||"").trim().toLowerCase()===String(title).trim().toLowerCase())||null;
+}
+function dbInfos(id,title){
+  const pg=namedDbPage(id,title);if(!pg||!pg.database)return[];
+  const cols=pg.database.columns||[];
+  const titleCol=cols.find(c=>c.type==="title")||cols[0];
+  function findCol(name){return cols.find(c=>(c.name||"").toLowerCase()===name)||cols.find(c=>(c.name||"").toLowerCase().includes(name))||null;}
+  const statusCol=findCol("status"),priorityCol=findCol("priority"),catCol=findCol("category")||findCol("type");
+  const dateCol=cols.find(c=>c.type==="date");
+  return (pg.database.rows||[]).map(function(row){
+    const cells=row.cells||{};
+    return{rowId:row.id,pageId:pg.id,title:String(cells[titleCol.id]||"").trim(),status:statusCol?String(cells[statusCol.id]||""):"",priority:priorityCol?String(cells[priorityCol.id]||""):"",due:dateCol?String(cells[dateCol.id]||"").slice(0,10):"",category:catCol?String(cells[catCol.id]||""):""};
+  }).filter(function(x){return x.title;});
+}
+function isDoneStatus(s){const v=String(s||"").toLowerCase();return v==="done"||v==="complete"||v==="completed"||v==="finished";}
+function priorityWeight(p){const v=String(p||"").toLowerCase();return v==="high"?0:v==="medium"?1:v==="low"?2:3;}
+function dueLabel(dateStr){
+  if(!dateStr)return"";
+  const t=todayISO();
+  if(dateStr===t)return"Today";
+  if(dateStr===addDaysISO(t,1))return"Tomorrow";
+  if(dateStr===addDaysISO(t,-1))return"Yesterday";
+  return fmtDate(dateStr);
+}
+function homeDashboardHTML(b,page){
+  const today=todayISO();
+  const dated=allDatedItems();
+  const todayItems=dated.filter(function(x){return x.date===today;});
+  const upcoming=dated.filter(function(x){return x.date>=today;})[0]||null;
+  const tasks=dbInfos("p8","Tasks");
+  const pending=tasks.filter(function(t){return !isDoneStatus(t.status);});
+  const top3=pending.slice().sort(function(a,b2){
+    const pw=priorityWeight(a.priority)-priorityWeight(b2.priority);if(pw)return pw;
+    const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";if(da!==db2)return da<db2?-1:1;
+    return a.title<b2.title?-1:1;
+  }).slice(0,3);
+  const pendingSoon=pending.slice().sort(function(a,b2){const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";return da<db2?-1:da>db2?1:(a.title<b2.title?-1:1);}).slice(0,4);
+  const monthPrefix=today.slice(0,7);
+  const goals=tasks.filter(function(t){return /goal/i.test(t.category)&&!isDoneStatus(t.status);}).sort(function(a,b2){const am=a.due&&a.due.slice(0,7)===monthPrefix?0:1,bm=b2.due&&b2.due.slice(0,7)===monthPrefix?0:1;if(am!==bm)return am-bm;const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";return da<db2?-1:1;});
+  const goal=goals[0]||pending.filter(function(t){return priorityWeight(t.priority)===0&&t.due&&t.due.slice(0,7)===monthPrefix;})[0]||null;
+  const fam=dbInfos("p10","Family & Lifestyle");
+  const reminders=tasks.filter(function(t){return /reminder/i.test(t.category)&&!isDoneStatus(t.status);}).map(function(t){return{title:t.title,due:t.due};})
+    .concat(fam.filter(function(t){return /important/i.test(t.category)&&!isDoneStatus(t.status);}).map(function(t){return{title:t.title,due:t.due};}))
+    .sort(function(a,b2){const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";return da<db2?-1:da>db2?1:0;}).slice(0,3);
+  function dotClass(it){if(it.kind==="due")return"due";const c=calCatLabel(it.cat).toLowerCase();return c==="meeting"?"meeting":c==="travel"?"travel":"";}
+  function badgeText(it){if(it.kind==="due")return it.cat||it.source||"Due";return calCatLabel(it.cat);}
+  function datedRow(it,showDate){
+    return'<div class="dash-item"><span class="dash-dot '+dotClass(it)+'"></span><span class="dash-item-title">'+esc(it.title)+'</span><span class="dash-badge'+(it.kind==="due"?" due":"")+'">'+esc(badgeText(it))+'</span>'+(showDate?'<span class="dash-date'+(it.date<today?" overdue":"")+'">'+esc(dueLabel(it.date))+'</span>':"")+'</div>';
+  }
+  let h='<div class="home-dashboard">';
+  // Today schedule
+  h+='<div class="dash-card dash-wide"><h3>📅 Today schedule<span class="dash-count">'+esc(parseISODate(today).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))+'</span></h3>';
+  if(todayItems.length){todayItems.slice(0,6).forEach(function(it){h+=datedRow(it,false);});if(todayItems.length>6)h+='<div class="dash-empty">+'+(todayItems.length-6)+' more today — see the Calendar tab</div>';}
+  else h+='<div class="dash-empty">Nothing scheduled for today. Add tasks in the Tasks tab or appointments in the Calendar tab and they will appear here.</div>';
+  h+='</div>';
+  // Top 3 priority
+  h+='<div class="dash-card"><h3>⭐ Top 3 priority</h3>';
+  if(top3.length){top3.forEach(function(t,i){h+='<div class="dash-item"><span class="dash-rank">'+(i+1)+'</span><span class="dash-item-title">'+esc(t.title)+'</span><span class="pill '+pillClass(t.priority)+'">'+esc(t.priority||"—")+'</span><span class="dash-date'+(t.due&&t.due<today?" overdue":"")+'">'+esc(dueLabel(t.due))+'</span></div>';});}
+  else h+='<div class="dash-empty">No pending priority tasks. Set a task’s Priority to High in the Tasks tab.</div>';
+  h+='</div>';
+  // Upcoming event
+  h+='<div class="dash-card"><h3>🔔 Upcoming event</h3>';
+  if(upcoming){h+='<div class="dash-big">'+esc(upcoming.title)+'</div><div class="dash-sub">'+esc(parseISODate(upcoming.date).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"}))+' · '+esc(badgeText(upcoming))+'</div>';}
+  else h+='<div class="dash-empty">No upcoming events. Add appointments in the Calendar tab.</div>';
+  h+='</div>';
+  // Pending task
+  h+='<div class="dash-card"><h3>⏳ Pending task<span class="dash-count">'+pending.length+' pending</span></h3>';
+  if(pendingSoon.length){pendingSoon.forEach(function(t){h+='<div class="dash-item"><span class="dash-dot due"></span><span class="dash-item-title">'+esc(t.title)+'</span><span class="dash-date'+(t.due&&t.due<today?" overdue":"")+'">'+esc(dueLabel(t.due)||"No date")+'</span></div>';});}
+  else h+='<div class="dash-empty">All tasks complete 🎉</div>';
+  h+='</div>';
+  // Monthly goal
+  h+='<div class="dash-card"><h3>🎯 Monthly goal</h3>';
+  if(goal){h+='<div class="dash-big">'+esc(goal.title)+'</div><div class="dash-sub">'+([goal.due?fmtDate(goal.due):"",goal.status].filter(Boolean).join(" · "))+'</div>';}
+  else h+='<div class="dash-empty">No monthly goal yet — add a task in the Tasks tab and set its Category to Goal.</div>';
+  h+='</div>';
+  // Important reminder
+  h+='<div class="dash-card dash-wide"><h3>📌 Important reminder</h3>';
+  if(reminders.length){reminders.forEach(function(r){h+='<div class="dash-item"><span class="dash-dot due"></span><span class="dash-item-title">'+esc(r.title)+'</span>'+(r.due?'<span class="dash-date'+(r.due<today?" overdue":"")+'">'+esc(dueLabel(r.due))+'</span>':"")+'</div>';});}
+  else h+='<div class="dash-empty">No reminders — add a Reminder task in Tasks, or an Important date in Family &amp; Lifestyle.</div>';
+  h+='</div>';
+  // Mini month calendar (read-only: fake locked page, shared merged events, state kept on this block)
+  const mini={id:b.id,type:"calendar",calCursor:b.calCursor,calSelected:b.calSelected,calEvents:mergedCalendarEventsMap()};
+  h+='<div class="dash-card dash-wide"><h3>🗓️ This month</h3>'+calendarHTML(mini,Object.assign({},page,{locked:true}))+'</div>';
+  h+='<div class="dash-note">Homepage is read-only — edit tasks, appointments, health, family and ibadah items in their own tabs and they sync here automatically.</div>';
+  h+='</div>';
+  return h;
 }
 /* ---------- Apple Calendar (.ics) export & feed ---------- */
 const APPLE_FEED_URL="https://arerive.github.io/ShahrilNotely/calendar.ics";
@@ -960,7 +1239,7 @@ function collectCalendarEvents(){
     if(p.isDatabase)return;
     (function walk(list){(list||[]).forEach(function(b){
       if(b.type==="calendar"&&b.calEvents){
-        Object.keys(b.calEvents).forEach(function(date){(b.calEvents[date]||[]).forEach(function(x){if(x&&x.title)push({date:date,title:x.title,uid:String(x.id||uid())+"@notely",description:"From Notely · "+(p.title||"Untitled")});});});
+        Object.keys(b.calEvents).forEach(function(date){(b.calEvents[date]||[]).forEach(function(x){if(x&&x.title)push({date:date,title:x.title,uid:String(x.id||uid())+"@notely",description:"From Notely · "+(p.title||"Untitled")+((x.cat&&x.cat!=="General")?" · "+x.cat:"")});});});
       }
       if(b.children)walk(b.children);
     });})(p.blocks||[]);
@@ -1045,7 +1324,7 @@ function calendarHTML(b,page){
       if(calIsEditing(b,it)){
         h+='<div class="cal-item"><span class="cal-item-dot'+(it.kind==="due"?" due":"")+'"></span>'+calEditRowHTML(b,it)+'<span class="cal-item-kind'+(it.kind==="due"?" due":"")+'">'+(it.kind==="due"?"Due":"Event")+'</span></div>';
       }else if(it.kind==="event"){
-        h+='<div class="cal-item"><span class="cal-item-dot"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind">Event</span>'+calIcsBtnHTML(b,it,it.date)+(page.locked?"":calEditBtnHTML(b,it,it.date)+'<button type="button" class="cal-del" data-action="cal-delete-event" data-block-id="'+b.id+'" data-date="'+it.date+'" data-event-id="'+it.id+'" title="Delete event" aria-label="Delete event">×</button>')+'</div>';
+        h+='<div class="cal-item"><span class="cal-item-dot"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind">'+esc(calCatLabel(it.cat))+'</span>'+calIcsBtnHTML(b,it,it.date)+(page.locked?"":calEditBtnHTML(b,it,it.date)+'<button type="button" class="cal-del" data-action="cal-delete-event" data-block-id="'+b.id+'" data-date="'+it.date+'" data-event-id="'+it.id+'" title="Delete event" aria-label="Delete event">×</button>')+'</div>';
       }else{
         h+='<div class="cal-item"><button type="button" class="cal-item-main" data-action="cal-open-due" data-page-id="'+it.pageId+'" data-row="'+it.rowId+'" title="Open '+esc(it.pageTitle)+'"><span class="cal-item-dot due"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind due">Due</span><span class="cal-item-meta">'+esc(it.pageIcon+" "+it.pageTitle)+(it.status?" · "+esc(it.status):"")+'</span></button>'+calIcsBtnHTML(b,it,st.selected)+(page.locked?"":calEditBtnHTML(b,it,st.selected))+'</div>';
       }
@@ -1054,12 +1333,13 @@ function calendarHTML(b,page){
     h+='<div class="cal-empty">Nothing scheduled for this day yet.</div>';
   }
   if(!page.locked){
-    h+='<div class="cal-add-row"><input class="cal-add-input" data-block-id="'+b.id+'" placeholder="Add an event for '+esc(selDate.toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'…" aria-label="New event title"><button type="button" class="cal-add-btn" data-action="cal-add-event" data-block-id="'+b.id+'">Add</button></div>';
+    h+='<div class="cal-add-row"><select class="cal-cat-select" aria-label="Event category"><option value="General">General</option><option value="Meeting">Meeting appointment</option><option value="Travel">Travel schedule</option></select><input class="cal-add-input" data-block-id="'+b.id+'" placeholder="Add an appointment, trip or event for '+esc(selDate.toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'…" aria-label="New event title"><button type="button" class="cal-add-btn" data-action="cal-add-event" data-block-id="'+b.id+'">Add</button></div>';
   }
   h+='</div></div>';
   return h;
 }
 function specialHTML(b,page){
+  if(b.type==="home-dashboard")return homeDashboardHTML(b,page);
   if(b.type==="calendar")return calendarHTML(b,page);
   if(b.type==="divider")return'<div class="divider"><hr></div>';
   if(b.type==="image"){
@@ -1097,7 +1377,7 @@ function buildBlockEl(b,page,nums,index,isFirst){
     if(b.children&&b.children.length){
       main+='<div class="toggle-children"'+(b.open?"":" style=\"display:none\"")+"></div>";
     }
-  }else if(["divider","image","table","child-page","code","calendar"].includes(b.type)){
+  }else if(["divider","image","table","child-page","code","calendar","home-dashboard"].includes(b.type)){
     main=specialHTML(b,page);
   }else{
     main=contentHTML(b,page,index,isFirst);
@@ -1136,7 +1416,7 @@ function renderPage(){
   }
   if(page.icon)h+='<button class="page-icon" data-action="change-icon" title="Change icon">'+page.icon+"</button>";
   h+='<textarea id="pageTitle" rows="1" placeholder="Untitled" spellcheck="false"'+(page.locked?" readonly":"")+">"+esc(page.title||"")+"</textarea>";
-  if(page.locked)h+='<div class="locked-banner">'+svgIcon("lock",15)+"<span>This page is locked. Unlock it from the <b>&nbsp;•••&nbsp;</b> menu to make changes.</span></div>";
+  if(page.locked){const _isHome=homePage()&&page.id===homePage().id;h+='<div class="locked-banner">'+svgIcon("lock",15)+"<span>"+(_isHome?"Homepage is read-only — make changes in <b>Tasks</b>, <b>Calendar</b>, <b>Health &amp; Fitness</b>, <b>Family &amp; Lifestyle</b> or <b>Ibadah</b> and they sync here automatically.":"This page is locked. Unlock it from the <b>&nbsp;•••&nbsp;</b> menu to make changes.")+"</span></div>";}
   if(page.isDatabase){
     h+='<div class="page-meta"><span>Created by <b>Shahril</b></span><span>Database</span></div><div id="dbWrap"></div>';
   }else{
@@ -1941,12 +2221,13 @@ function handleAction(action,el,e){
       if(guardLocked())return;
       const b=findBlock(page,el.dataset.blockId);if(!b)return;
       const wrap=blockEl(b.id);const inp=wrap&&wrap.querySelector(".cal-add-input");
+      const catSel=wrap&&wrap.querySelector(".cal-cat-select");
       const title=inp?inp.value.trim():"";
       if(!title){if(inp)inp.focus();toast("Type an event name first");return;}
       const st=calendarState(b);
       if(!b.calEvents)b.calEvents={};
       if(!b.calEvents[st.selected])b.calEvents[st.selected]=[];
-      b.calEvents[st.selected].push({id:uid(),title:title});
+      b.calEvents[st.selected].push({id:uid(),title:title,cat:catSel?catSel.value:"General"});
       touch(page);save();renderBlocks();
       const nw=blockEl(b.id);const ni=nw&&nw.querySelector(".cal-add-input");if(ni)ni.focus();
       return;}
