@@ -7,6 +7,16 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Shahril Workspace</title>
+<meta name="description" content="Shahril Workspace — homepage dashboard, calendar, tasks, health &amp; fitness, family &amp; lifestyle and ibadah.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shahril Workspace">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
 <style>
 :root{
@@ -1883,6 +1893,18 @@ function appleCalendarHTML(){
     +'<p style="color:var(--muted);font-size:12.5px;margin-top:12px">Note: this site is static (no server), so events you add in your browser cannot sync live to Apple Calendar — export and import whenever you want a fresh copy. Re-importing creates duplicates, so delete the previously imported events first if you export again.</p>'
     +"</div>";
 }
+function installHelpHTML(){
+  return'<button class="modal-x" data-action="close-modal">'+svgIcon("x",16)+"</button><div class=\"modal-pad\">"
+    +'<h2 class="modal-title">📱 Install as an app</h2><p class="modal-sub">Shahril Workspace installs on Apple devices straight from Safari — no App Store needed. It opens full-screen from its own home-screen icon and keeps working offline after the first load.</p>'
+    +'<div class="field-label">iPhone / iPad (Safari)</div>'
+    +'<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 6px">1. Open this site in <b>Safari</b>.<br>2. Tap the <b>Share</b> button.<br>3. Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.<br>Launch it from the new <b>Shahril Workspace</b> icon.</p>'
+    +'<div class="field-label">Mac (Safari)</div>'
+    +'<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 6px">Open this site in Safari, then choose <b>File → Add to Dock</b> (recent macOS/Safari) to install it as a Dock app.</p>'
+    +'<div class="field-label">Android / Chrome</div>'
+    +'<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 6px">Use the browser menu → <b>Install app</b> / <b>Add to Home screen</b> when offered.</p>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Good to know: on iPhone/iPad the installed app keeps its own storage on the device, separate from Safari — it starts with the demo workspace and everything you add in the app stays in the app. Updates to the website itself arrive automatically when you are online.</p>'
+    +"</div>";
+}
 function shareHTML(page){
   if(!page.shares||!page.shares.length)page.shares=[{name:"Shahril",role:"Owner"}];
   const link="https://notely.app/"+page.id;
@@ -2016,6 +2038,7 @@ function handleAction(action,el,e){
       return;}
     case"open-search":openSearch();return;
     case"open-templates":openModal(templatesModalHTML(),640);return;
+    case"open-install-help":openModal(installHelpHTML(),560);return;
     case"open-updates":openModal(updatesHTML(),560);return;
     case"open-trash":openModal(trashHTML(),600);return;
     case"open-shortcuts":openModal(shortcutsHTML(),560);return;
@@ -2028,6 +2051,7 @@ function handleAction(action,el,e){
         +'<button class="menu-item" data-action="open-settings">⚙️ Settings &amp; members</button>'
         +'<button class="menu-item" data-action="set-theme" data-theme-val="'+(state.theme==="dark"?"light":"dark")+'">'+(state.theme==="dark"?"☀️ Switch to light mode":"🌙 Switch to dark mode")+"</button>"
         +'<button class="menu-item" data-action="export-data">⬇ Export workspace</button>'
+        +'<button class="menu-item" data-action="open-install-help">📱 Install as app (Apple)</button>'
         +'<div class="menu-sep"></div><button class="menu-item" data-action="open-templates">📋 Templates</button>',el,{width:260});return;
     case"set-theme":{
       state.theme=el.dataset.themeVal;document.documentElement.dataset.theme=state.theme;save();
@@ -2793,6 +2817,13 @@ ensureCurrentPage();
 save();
 renderAll();
 {const h=(location.hash||"").replace("#","");if(h&&getPage(h)&&!getPage(h).trashed&&h!==currentPageId)navigate(h);}
+</script>
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
