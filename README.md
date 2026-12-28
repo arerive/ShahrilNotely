@@ -16,7 +16,12 @@ Lifestyle and Ibadah have no items yet; add your own in each tab. Below the home
 list, Meeting notes, Journal, Table database, Project board) — tap one to
 create a new page from it. The To-do list template creates a proper
 checklist page: add tasks (Enter), tap to edit, tick them off, delete
-items, clear completed, with a progress count/bar.
+items, clear completed, with a progress count/bar — grouped under Today /
+Later this week. Pages created from templates get proper titles (e.g.
+"To do list") and are placed in the Personal Home submenu. To use the same
+workspace on another device, export it in Settings on one device and
+Import the file on the other (this static site has no server, so there is
+no automatic cross-device sync).
 
 > Note: this is a front-end demo site. Each visitor's edits save in **their own
 > browser** (localStorage). There is no server/database, so data does not sync
