@@ -7,6 +7,12 @@ editable schedule — database due dates plus your own events, edited in place �
 search, sharing/comments UI, templates, and dark mode. No build step and no
 dependencies — just `index.html`.
 
+**Settings tab:** open **Settings** in the sidebar to upload a **profile
+picture** (it replaces the home icon at the top of the homepage) and a
+**banner image** (shown across the top of the homepage instead of the gold &
+blue gradient). The calendar sits at the top of the homepage dashboard, and
+the calendar starts empty — add your own events in the Calendar tab.
+
 **Apple Calendar:** click **🍎 Apple** in a calendar block to either subscribe
 to the `calendar.ics` feed served alongside the site
 (`https://arerive.github.io/ShahrilNotely/calendar.ics` on GitHub Pages) or
