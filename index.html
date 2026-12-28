@@ -718,14 +718,7 @@ function seedState(){
     {id:"t_priority",name:"Priority",type:"select",options:["High","Medium","Low"]},
     {id:"t_due",name:"Due",type:"date",options:[]},
     {id:"t_category",name:"Category",type:"select",options:["General","Follow-up","Goal","Reminder"]}]);
-  const tasksDB={columns:taskCols,rows:[
-    dbRow(taskCols,"Prepare meeting agenda for project sync",{t_status:"In progress",t_priority:"High",t_due:_plus(0),t_category:"General"}),
-    dbRow(taskCols,"Follow up with client on quotation",{t_status:"In progress",t_priority:"Medium",t_due:_plus(0),t_category:"Follow-up"}),
-    dbRow(taskCols,"Launch Shahril Workspace website",{t_status:"In progress",t_priority:"High",t_due:_monthEnd,t_category:"Goal"}),
-    dbRow(taskCols,"Pay electricity and water bills",{t_status:"Not started",t_priority:"High",t_due:_plus(3),t_category:"Reminder"}),
-    dbRow(taskCols,"Review monthly household budget",{t_status:"Not started",t_priority:"Medium",t_due:_plus(2),t_category:"General"}),
-    dbRow(taskCols,"Renew car insurance and road tax",{t_status:"Not started",t_priority:"Low",t_due:_plus(10),t_category:"General"}),
-    dbRow(taskCols,"Weekly family planning review",{t_status:"Done",t_priority:"Low",t_due:_plus(-1),t_category:"General"})]};
+  const tasksDB={columns:taskCols,rows:[]};
   const healthCols=colsWithTitle([
     {id:"h_category",name:"Category",type:"select",options:["Gym workout","Cardio","Walking","Weight tracking"]},
     {id:"h_status",name:"Status",type:"select",options:["Planned","Done"]},
@@ -979,6 +972,13 @@ function ensureEmptyCalendarAndSettings(){
   }
 }
 ensureEmptyCalendarAndSettings();
+function ensureClearedTasks(){
+  if(state.clearTasksV1)return;
+  state.clearTasksV1=true;
+  const tp=namedDbPage("p8","Tasks");
+  if(tp&&tp.database)tp.database.rows=[];
+}
+ensureClearedTasks();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}

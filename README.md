@@ -11,7 +11,8 @@ dependencies — just `index.html`.
 picture** (it replaces the home icon at the top of the homepage) and a
 **banner image** (shown across the top of the homepage instead of the gold &
 blue gradient). The calendar sits at the top of the homepage dashboard, and
-the calendar starts empty — add your own events in the Calendar tab.
+both the calendar and the Tasks list start empty — add your own events and
+tasks in their tabs.
 
 **Apple Calendar:** click **🍎 Apple** in a calendar block to either subscribe
 to the `calendar.ics` feed served alongside the site
