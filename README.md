@@ -58,3 +58,22 @@ Open `index.html` directly in a browser, or serve the folder:
 ```bash
 python3 -m http.server 8000   # then visit http://localhost:8000
 ```
+
+## Install as an app on Apple devices (PWA)
+
+The site is a Progressive Web App (`manifest.webmanifest` + `sw.js` service
+worker), so it installs on Apple devices with no App Store step:
+
+- **iPhone/iPad:** open the live site in Safari → Share → **Add to Home
+  Screen**. It launches full-screen from its own icon and works offline after
+  the first load (service worker caches the app shell; page loads stay
+  network-first so updates are never masked).
+- **Mac:** open the site in Safari → **File → Add to Dock**.
+- **Android/Chrome:** browser menu → **Install app**.
+
+Notes: the installed iOS app keeps its own on-device storage, separate from
+Safari, so it starts from the seeded workspace; data you add in the app stays
+in the app. A fully native App Store app would additionally need macOS +
+Xcode and an Apple Developer account — optionally, on a Mac you can wrap this
+same site with Capacitor (`npm i @capacitor/core @capacitor/cli`, `npx cap
+init`, `npx cap add ios`, then open `ios/` in Xcode to sign and build).
