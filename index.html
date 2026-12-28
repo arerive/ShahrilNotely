@@ -123,6 +123,23 @@ kbd{font-family:inherit;font-size:11px;color:var(--muted);background:var(--bg);b
 .page-icon{width:82px;height:82px;font-size:68px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:10px;margin-top:-40px;position:relative;z-index:2;background:transparent}
 .page-icon:hover{background:var(--hover)}
 .has-cover .page-icon{margin-top:-38px}
+.page-icon-pic{width:82px;height:82px;object-fit:cover;border-radius:50%;margin-top:-40px;position:relative;z-index:2;display:block;background:var(--bg2)}
+.has-cover .page-icon-pic{margin-top:-38px}
+.tree-icon-pic,.crumb-icon-pic{width:20px;height:20px;border-radius:50%;object-fit:cover;display:block;flex:none}
+.crumb-icon-pic{width:22px;height:22px}
+.ws-avatar{overflow:hidden}
+.ws-avatar-pic{width:100%;height:100%;object-fit:cover;display:block}
+.side-home-pic{width:20px;height:20px;border-radius:50%;object-fit:cover;display:block}
+.cover.has-banner{background-size:cover;background-position:center}
+.settings-panel{display:flex;flex-direction:column}
+.setting-row{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.setting-row:last-child{border-bottom:none}
+.setting-info{flex:1;min-width:210px}
+.setting-info h3{margin:0 0 4px;font-size:15px}
+.setting-info p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.setting-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.profile-preview{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--bg2);border:1px solid var(--border);flex:none;display:flex;align-items:center;justify-content:center;font-size:30px}
+.banner-preview{width:154px;height:74px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--ombre)}
 #pageTitle{width:100%;border:none;outline:none;resize:none;background:transparent;font-size:40px;font-weight:700;line-height:1.25;padding:6px 0 4px;color:var(--text);overflow:hidden}
 #pageTitle::placeholder{color:var(--faint)}
 .locked-banner{display:flex;gap:8px;align-items:center;background:var(--accent-bg);color:var(--text);border-radius:8px;padding:9px 14px;font-size:13.5px;margin:14px 0 4px}
@@ -756,8 +773,11 @@ function seedState(){
     {id:"p11",title:"Ibadah",icon:"🌙",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:ibadahDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
     {id:"p12",title:"Calendar",icon:"🗓️",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000,
       blocks:[
-        B("text","Your monthly calendar. Add <strong>meeting appointments</strong> and <strong>travel schedules</strong> below — they appear here, in the calendar table, and in the homepage Today schedule. Export to Apple Calendar with the 🍎 button."),
-        B("calendar","",{calEvents:{[_plus(0)]:[{id:uid(),title:"Project sync meeting",cat:"Meeting"}],[ _plus(4)]:[{id:uid(),title:"Travel planning — confirm itinerary",cat:"Travel"}],[ _plus(7)]:[{id:uid(),title:"Client appointment",cat:"Meeting"}]}})]},
+        B("text","Your monthly calendar is empty. Add <strong>meeting appointments</strong> and <strong>travel schedules</strong> below — they appear here, at the top of the homepage, and in the homepage Today schedule. Export to Apple Calendar with the 🍎 button."),
+        B("calendar","",{calEvents:{}})]},
+    {id:"p13",title:"Settings",icon:"⚙️",cover:"",parentId:null,favorite:true,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000,
+      blocks:[
+        B("settings-panel","")]},
     {id:"p5",title:"Travel Plans — Kyoto",icon:"✈️",cover:GRADIENTS[3].css,parentId:"p4",favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-9*day,updatedAt:now-3*day,
       blocks:[
         B("text","Five days in Kyoto — temples, ramen, and one very serious stationery shopping list."),
@@ -788,7 +808,7 @@ function seedState(){
         B("todo","Sam: draft API migration plan"),
         B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -811,6 +831,11 @@ function visiblePages(){return state.pages.filter(p=>!p.trashed);}
 function childrenOf(parentId){return visiblePages().filter(p=>p.parentId===parentId);}
 function touch(page){page.updatedAt=Date.now();}
 function homePage(){return state.pages.find(p=>!p.trashed&&p.id==="p4")||state.pages.find(p=>!p.trashed&&(p.title||"").trim().toLowerCase()==="personal home")||null;}
+function isHomePage(page){const h=homePage();return !!page&&!!h&&page.id===h.id;}
+function pageIconSmallHTML(page,cls){
+  if(isHomePage(page)&&state.profilePic)return'<img class="'+(cls||"tree-icon-pic")+'" src="'+esc(state.profilePic)+'" alt="" title="Profile picture">';
+  return esc(page.icon||"📄");
+}
 function ensureHomeCalendar(){
   if(state.homeCalendarAdded)return;
   state.homeCalendarAdded=true;
@@ -926,6 +951,34 @@ function ensureGoldBlueTemplate(){
   if(!home.cover||home.cover===GRADIENTS[4].css)home.cover=GRADIENTS[10].css;
 }
 ensureGoldBlueTemplate();
+function ensureEmptyCalendarAndSettings(){
+  if(!state.emptyCalendarV1){
+    state.emptyCalendarV1=true;
+    state.pages.forEach(function(p){
+      if(p.isDatabase)return;
+      (function walk(list){(list||[]).forEach(function(b){
+        if(b.type==="calendar")b.calEvents={};
+        if(b.children)walk(b.children);
+      });})((p.blocks||[]));
+    });
+  }
+  if(!state.settingsTabV1){
+    state.settingsTabV1=true;
+    if(!state.profilePic)state.profilePic="";
+    if(!state.bannerPic)state.bannerPic="";
+    let sp=state.pages.find(function(p){return p.id==="p13";});
+    if(!sp)sp=state.pages.find(function(p){return !p.trashed&&(p.title||"").trim().toLowerCase()==="settings"&&(p.blocks||[]).some(function(b){return b.type==="settings-panel";});});
+    if(!sp){
+      sp={id:"p13",title:"Settings",icon:"⚙️",cover:"",parentId:null,favorite:true,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:Date.now(),updatedAt:Date.now(),blocks:[B("settings-panel","")]};
+      const calIdx=state.pages.findIndex(function(p){return p.id==="p12"||(p.title||"").trim().toLowerCase()==="calendar";});
+      if(calIdx>=0)state.pages.splice(calIdx+1,0,sp);else state.pages.push(sp);
+    }else{
+      sp.favorite=true;
+      if(!(sp.blocks||[]).some(function(b){return b.type==="settings-panel";}))sp.blocks=(sp.blocks||[]).concat([B("settings-panel","")]);
+    }
+  }
+}
+ensureEmptyCalendarAndSettings();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
@@ -994,7 +1047,7 @@ function pageItemHTML(page,depth,withExpand){
   const isOpen=expandedSet.has(page.id);
   return '<div class="tree-item'+(page.id===currentPageId?" active":"")+'" data-action="navigate" data-page-id="'+page.id+'" style="--depth:'+depth+'">'
     +'<button class="tree-expand'+(withExpand&&hasKids?(isOpen?" open":""):(withExpand?"":" ghost"))+(withExpand&&!hasKids?" ghost":"")+'" data-action="toggle-expand" data-page-id="'+page.id+'" title="Toggle sub-pages">'+svgIcon("chevR",14)+"</button>"
-    +'<span class="tree-icon">'+(page.icon||"📄")+"</span>"
+    +'<span class="tree-icon">'+pageIconSmallHTML(page)+"</span>"
     +'<span class="tree-title">'+esc(page.title||"Untitled")+"</span>"
     +'<span class="tree-actions"><button data-action="page-menu" data-page-id="'+page.id+'" title="More options">•••</button><button data-action="new-child" data-page-id="'+page.id+'" title="Add sub-page">+</button></span>'
     +"</div>";
@@ -1007,7 +1060,8 @@ function renderTree(parentId,depth,container){
 }
 function renderSidebar(){
   $("#wsName").textContent=state.workspaceName||"Workspace";
-  $("#wsAvatar").textContent=(state.workspaceName||"W").trim().charAt(0).toUpperCase();
+  const wsAv=$("#wsAvatar");
+  if(state.profilePic)wsAv.innerHTML='<img class="ws-avatar-pic" src="'+esc(state.profilePic)+'" alt="">';else wsAv.textContent=(state.workspaceName||"W").trim().charAt(0).toUpperCase();
   const favWrap=$("#favWrap");
   const favs=visiblePages().filter(p=>p.favorite);
   favWrap.innerHTML=favs.length?'<div class="side-section-head"><span>Favorites</span></div>'+favs.map(p=>pageItemHTML(p,0,false)).join(""):"";
@@ -1018,6 +1072,7 @@ function renderSidebar(){
   const badge=$("#trashBadge");badge.textContent=trashCount;badge.classList.toggle("hidden",trashCount===0);
   $("#updatesBadge").classList.toggle("hidden",visiblePages().length===0);
   const home=homePage();const homeBtn=$("#homeNavBtn");if(homeBtn)homeBtn.classList.toggle("active",!!home&&home.id===currentPageId);
+  if(homeBtn){const hi=homeBtn.querySelector("[data-icon]");if(hi)hi.innerHTML=state.profilePic?'<img class="side-home-pic" src="'+esc(state.profilePic)+'" alt="">':svgIcon("home",17);}
 }
 
 /* ================= Topbar ================= */
@@ -1025,7 +1080,7 @@ function renderTopbar(){
   const page=curPage();if(!page)return;
   $("#topbar").innerHTML=
     '<button class="tb-btn tb-icon" data-action="toggle-sidebar" title="Toggle sidebar">'+svgIcon("panel",17)+"</button>"
-    +'<button class="tb-btn tb-crumb" data-action="scroll-top" title="Back to top"><span>'+(page.icon||"📄")+'</span><span class="t" id="crumbTitle">'+esc(page.title||"Untitled")+"</span></button>"
+    +'<button class="tb-btn tb-crumb" data-action="scroll-top" title="Back to top"><span style="display:flex;flex:none">'+pageIconSmallHTML(page,"crumb-icon-pic")+'</span><span class="t" id="crumbTitle">'+esc(page.title||"Untitled")+"</span></button>"
     +(page.locked?'<span class="tb-btn" style="color:var(--muted)">'+svgIcon("lock",14)+"</span>":"")
     +'<span class="tb-edited" id="editedLabel">Edited '+timeAgo(page.updatedAt)+"</span>"
     +'<div class="tb-right">'
@@ -1191,6 +1246,9 @@ function homeDashboardHTML(b,page){
     return'<div class="dash-item"><span class="dash-dot '+dotClass(it)+'"></span><span class="dash-item-title">'+esc(it.title)+'</span><span class="dash-badge'+(it.kind==="due"?" due":"")+'">'+esc(badgeText(it))+'</span>'+(showDate?'<span class="dash-date'+(it.date<today?" overdue":"")+'">'+esc(dueLabel(it.date))+'</span>':"")+'</div>';
   }
   let h='<div class="home-dashboard">';
+  // Calendar at the top of the homepage (read-only mini calendar: fake locked page, shared merged events, state kept on this block)
+  const mini={id:b.id,type:"calendar",calCursor:b.calCursor,calSelected:b.calSelected,calEvents:mergedCalendarEventsMap()};
+  h+='<div class="dash-card dash-wide"><h3>🗓️ Calendar<span class="dash-count">'+esc(parseISODate(today).toLocaleDateString(undefined,{month:"long",year:"numeric"}))+'</span></h3>'+calendarHTML(mini,Object.assign({},page,{locked:true}))+'</div>';
   // Today schedule
   h+='<div class="dash-card dash-wide"><h3>📅 Today schedule<span class="dash-count">'+esc(parseISODate(today).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))+'</span></h3>';
   if(todayItems.length){todayItems.slice(0,6).forEach(function(it){h+=datedRow(it,false);});if(todayItems.length>6)h+='<div class="dash-empty">+'+(todayItems.length-6)+' more today — see the Calendar tab</div>';}
@@ -1221,9 +1279,7 @@ function homeDashboardHTML(b,page){
   if(reminders.length){reminders.forEach(function(r){h+='<div class="dash-item"><span class="dash-dot due"></span><span class="dash-item-title">'+esc(r.title)+'</span>'+(r.due?'<span class="dash-date'+(r.due<today?" overdue":"")+'">'+esc(dueLabel(r.due))+'</span>':"")+'</div>';});}
   else h+='<div class="dash-empty">No reminders — add a Reminder task in Tasks, or an Important date in Family &amp; Lifestyle.</div>';
   h+='</div>';
-  // Mini month calendar (read-only: fake locked page, shared merged events, state kept on this block)
-  const mini={id:b.id,type:"calendar",calCursor:b.calCursor,calSelected:b.calSelected,calEvents:mergedCalendarEventsMap()};
-  h+='<div class="dash-card dash-wide"><h3>🗓️ This month</h3>'+calendarHTML(mini,Object.assign({},page,{locked:true}))+'</div>';
+  // (The calendar card lives at the top of the homepage now)
   h+='<div class="dash-note">Homepage is read-only — edit tasks, appointments, health, family and ibadah items in their own tabs and they sync here automatically.</div>';
   h+='</div>';
   return h;
@@ -1365,6 +1421,7 @@ function calendarHTML(b,page){
 function specialHTML(b,page){
   if(b.type==="home-dashboard")return homeDashboardHTML(b,page);
   if(b.type==="calendar")return calendarHTML(b,page);
+  if(b.type==="settings-panel")return settingsPanelHTML();
   if(b.type==="divider")return'<div class="divider"><hr></div>';
   if(b.type==="image"){
     const g=GRADIENTS[b.coverIdx||0];
@@ -1401,7 +1458,7 @@ function buildBlockEl(b,page,nums,index,isFirst){
     if(b.children&&b.children.length){
       main+='<div class="toggle-children"'+(b.open?"":" style=\"display:none\"")+"></div>";
     }
-  }else if(["divider","image","table","child-page","code","calendar","home-dashboard"].includes(b.type)){
+  }else if(["divider","image","table","child-page","code","calendar","home-dashboard","settings-panel"].includes(b.type)){
     main=specialHTML(b,page);
   }else{
     main=contentHTML(b,page,index,isFirst);
@@ -1430,15 +1487,22 @@ function renderPage(){
   if(!page){content.innerHTML='<div class="page-body" style="padding-top:80px"><p style="color:var(--muted)">No pages yet. Create your first page from the sidebar.</p></div>';return;}
   renderTopbar();
   let h="";
-  if(page.cover)h='<div class="cover" style="background:'+esc(page.cover)+'"><div class="cover-actions"><button type="button" data-action="change-cover">Change cover</button><button type="button" data-action="remove-cover">Remove</button></div></div>';
-  h+='<div class="page-body'+(page.cover?" has-cover":"")+'">';
-  if(!page.cover||!page.icon){
+  const _homeFlag=isHomePage(page);
+  const _banner=_homeFlag?(state.bannerPic||""):"";
+  const _pic=_homeFlag?(state.profilePic||""):"";
+  const _hasTop=_banner||page.cover;
+  const _coverActions='<div class="cover-actions"><button type="button" data-action="change-cover">Change cover</button><button type="button" data-action="remove-cover">Remove</button></div>';
+  if(_banner)h='<div class="cover has-banner" style="background-image:url('+esc(_banner)+')">'+_coverActions+'</div>';
+  else if(page.cover)h='<div class="cover" style="background:'+esc(page.cover)+'">'+_coverActions+'</div>';
+  h+='<div class="page-body'+(_hasTop?" has-cover":"")+'">';
+  if(!_hasTop||!page.icon){
     h+='<div class="page-actions-row">'
       +(!page.icon?'<button type="button" data-action="change-icon">☺ Add icon</button>':"")
-      +(!page.cover?'<button type="button" data-action="change-cover">🖼 Add cover</button>':"")
+      +(!_hasTop?'<button type="button" data-action="change-cover">🖼 Add cover</button>':"")
       +'<button type="button" data-action="toggle-comments">💬 Add comment</button></div>';
   }
-  if(page.icon)h+='<button class="page-icon" data-action="change-icon" title="Change icon">'+page.icon+"</button>";
+  if(_pic)h+='<img class="page-icon-pic" src="'+esc(_pic)+'" alt="Profile picture" title="Profile picture">';
+  else if(page.icon)h+='<button class="page-icon" data-action="change-icon" title="Change icon">'+page.icon+"</button>";
   h+='<textarea id="pageTitle" rows="1" placeholder="Untitled" spellcheck="false"'+(page.locked?" readonly":"")+">"+esc(page.title||"")+"</textarea>";
   if(page.locked){const _isHome=homePage()&&page.id===homePage().id;h+='<div class="locked-banner">'+svgIcon("lock",15)+"<span>"+(_isHome?"Homepage is read-only — make changes in <b>Tasks</b>, <b>Calendar</b>, <b>Health &amp; Fitness</b>, <b>Family &amp; Lifestyle</b> or <b>Ibadah</b> and they sync here automatically.":"This page is locked. Unlock it from the <b>&nbsp;•••&nbsp;</b> menu to make changes.")+"</span></div>";}
   if(page.isDatabase){
@@ -1863,10 +1927,99 @@ function shortcutsHTML(){
     +row("<kbd>Esc</kbd>","Close menus and dialogs")
     +"</table></div>";
 }
+function profileBannerSettingsHTML(){
+  const pic=state.profilePic||"",ban=state.bannerPic||"";
+  let h='<div class="field-label">Profile picture &amp; banner</div>';
+  h+='<div class="setting-row">'
+    +(pic?'<img class="profile-preview" src="'+esc(pic)+'" alt="Profile picture">':'<div class="profile-preview" aria-hidden="true">🏠</div>')
+    +'<div class="setting-info"><h3>Profile picture</h3><p>Upload a picture to replace the home icon at the top of your homepage (Personal Home) — it also appears in the sidebar and breadcrumb there. Remove it any time to bring the 🏠 icon back.</p></div>'
+    +'<div class="setting-actions"><button class="btn primary" data-action="upload-profile-pic">'+(pic?"Change picture":"Upload picture")+'</button>'
+    +(pic?'<button class="btn" data-action="remove-profile-pic">Remove</button>':"")
+    +'</div></div>';
+  h+='<div class="setting-row">'
+    +(ban?'<img class="banner-preview" src="'+esc(ban)+'" alt="Banner image">':'<div class="banner-preview" aria-hidden="true">🖼️</div>')
+    +'<div class="setting-info"><h3>Banner image</h3><p>Upload a banner to show across the top of your homepage instead of the gold &amp; blue gradient. Remove it any time to bring the gradient back.</p></div>'
+    +'<div class="setting-actions"><button class="btn primary" data-action="upload-banner-pic">'+(ban?"Change banner":"Upload banner")+'</button>'
+    +(ban?'<button class="btn" data-action="remove-banner-pic">Remove</button>':"")
+    +'</div></div>';
+  h+='<p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Pictures are resized on this device and stored in this browser only.</p>';
+  return h;
+}
+function settingsPanelHTML(){
+  const theme=state.theme||"light";
+  let h='<div class="settings-panel">';
+  h+=profileBannerSettingsHTML();
+  h+='<div class="field-label">Workspace name</div>'
+    +'<input class="text-field settings-ws-name" value="'+esc(state.workspaceName||"")+'" placeholder="My Workspace">'
+    +'<div class="field-label">Theme</div>'
+    +'<div class="seg"><button data-action="set-theme" data-theme-val="light" class="'+(theme==="light"?"active":"")+'">☀️ Light</button><button data-action="set-theme" data-theme-val="dark" class="'+(theme==="dark"?"active":"")+'">🌙 Dark</button></div>'
+    +'<div class="field-label">Your data</div>'
+    +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" data-action="export-data">⬇ Export workspace (.json)</button><button class="btn danger" data-action="reset-data">Reset workspace</button></div>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Notely stores everything locally in this browser (localStorage). Export a backup before clearing site data.</p>';
+  h+='</div>';
+  return h;
+}
+function downscaleImage(src,maxSize,square,cb){
+  let settled=false;
+  function done(url){if(settled)return;settled=true;cb(url);}
+  try{
+    const img=new Image();
+    img.onload=function(){
+      try{
+        const canvas=document.createElement("canvas");
+        const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+        if(!w||!h)throw new Error("bad image");
+        if(square){
+          const side=Math.min(w,h),size=Math.min(side,maxSize);
+          canvas.width=size;canvas.height=size;
+          const ctx=canvas.getContext("2d");if(!ctx)throw new Error("no canvas");
+          ctx.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,size,size);
+        }else{
+          const scale=Math.min(1,maxSize/Math.max(w,h));
+          canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+          const ctx=canvas.getContext("2d");if(!ctx)throw new Error("no canvas");
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        }
+        done(canvas.toDataURL("image/jpeg",0.85));
+      }catch(e){done(src);}
+    };
+    img.onerror=function(){done(src);};
+    img.src=src;
+    setTimeout(function(){done(src);},2500);
+  }catch(e){done(src);}
+}
+function pickImageFile(kind){
+  const input=document.createElement("input");
+  input.type="file";input.accept="image/*";
+  input.onchange=function(){
+    try{input.remove();}catch(e){}
+    const file=input.files&&input.files[0];if(!file)return;
+    if(file.type&&file.type.indexOf("image/")!==0){toast("Please choose an image file 🖼️");return;}
+    const reader=new FileReader();
+    reader.onload=function(){
+      const src=String(reader.result||"");if(!src)return;
+      downscaleImage(src,kind==="profile"?512:1600,kind==="profile",function(url){
+        if(kind==="profile"){state.profilePic=url;refreshAfterImageChange("Profile picture updated — it now replaces the home icon 🏠");}
+        else{state.bannerPic=url;refreshAfterImageChange("Banner image updated 🖼️");}
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+  document.body.appendChild(input);
+  input.click();
+  setTimeout(function(){try{input.remove();}catch(e){}},60000);
+}
+function refreshAfterImageChange(msg){
+  save();refreshPageKeepScroll();
+  const root=$("#modalRoot");
+  if(root&&root.innerHTML){const card=root.querySelector(".modal-card");if(card)card.innerHTML=settingsHTML();}
+  toast(msg);
+}
 function settingsHTML(){
   const theme=state.theme||"light";
   return'<button class="modal-x" data-action="close-modal">'+svgIcon("x",16)+"</button><div class=\"modal-pad\">"
     +'<h2 class="modal-title">Settings</h2><p class="modal-sub">Workspace preferences — changes save automatically.</p>'
+    +profileBannerSettingsHTML()
     +'<div class="field-label">Workspace name</div>'
     +'<input class="text-field" id="wsNameInput" value="'+esc(state.workspaceName||"")+'" placeholder="My Workspace">'
     +'<div class="field-label">Theme</div>'
@@ -2057,6 +2210,10 @@ function handleAction(action,el,e){
     case"open-trash":openModal(trashHTML(),600);return;
     case"open-shortcuts":openModal(shortcutsHTML(),560);return;
     case"open-settings":openModal(settingsHTML(),600);return;
+    case"upload-profile-pic":pickImageFile("profile");return;
+    case"upload-banner-pic":pickImageFile("banner");return;
+    case"remove-profile-pic":state.profilePic="";refreshAfterImageChange("Profile picture removed — the 🏠 home icon is back");return;
+    case"remove-banner-pic":state.bannerPic="";refreshAfterImageChange("Banner removed — gold & blue gradient is back 🖼️");return;
     case"close-modal":closeModal();return;
     case"search-result":closeModal();navigate(pageId);return;
     case"workspace-menu":
@@ -2070,6 +2227,7 @@ function handleAction(action,el,e){
     case"set-theme":{
       state.theme=el.dataset.themeVal;document.documentElement.dataset.theme=state.theme;save();
       if($("#modalRoot").innerHTML)$("#modalRoot .modal-card").innerHTML=settingsHTML();
+      if(curPage()&&curPage().id==="p13")refreshPageKeepScroll();
       toast(state.theme==="dark"?"Dark mode on 🌙":"Light mode on ☀️");
       return;}
     case"export-data":{
@@ -2134,7 +2292,7 @@ function handleAction(action,el,e){
     case"change-cover":openPopover(coverPickerHTML(),el,{width:300});return;
     case"pick-cover":if(guardLocked())return;page.cover=GRADIENTS[+el.dataset.idx].css;touch(page);save();refreshPageKeepScroll();return;
     case"random-cover":if(guardLocked())return;page.cover=GRADIENTS[Math.floor(Math.random()*GRADIENTS.length)].css;touch(page);save();refreshPageKeepScroll();return;
-    case"remove-cover":if(guardLocked())return;page.cover="";touch(page);save();refreshPageKeepScroll();return;
+    case"remove-cover":if(isHomePage(page)&&state.bannerPic){state.bannerPic="";refreshAfterImageChange("Banner removed — gold & blue gradient is back 🖼️");return;}if(guardLocked())return;page.cover="";touch(page);save();refreshPageKeepScroll();return;
     /* blocks */
     case"block-plus":{
       if(guardLocked())return;
@@ -2503,7 +2661,7 @@ document.addEventListener("input",e=>{
   // db filter
   if(t.id==="dbFilter"){ui.dbFilter=t.value;renderDatabase(true);return;}
   // workspace name
-  if(t.id==="wsNameInput"){state.workspaceName=t.value;save();$("#wsName").textContent=t.value||"Workspace";$("#wsAvatar").textContent=(t.value||"W").trim().charAt(0).toUpperCase()||"W";return;}
+  if(t.id==="wsNameInput"||(t.classList&&t.classList.contains("settings-ws-name"))){state.workspaceName=t.value;save();$("#wsName").textContent=t.value||"Workspace";if(!state.profilePic)$("#wsAvatar").textContent=(t.value||"W").trim().charAt(0).toUpperCase()||"W";return;}
   // column rename in popover
   if(t.dataset&&t.dataset.colName){
     const page=curPage();if(page&&page.database){const col=page.database.columns.find(c=>c.id===t.dataset.colName);if(col){col.name=t.value;touch(page);save();}}
