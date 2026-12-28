@@ -1,1 +1,49 @@
-# ShahrilNotely
+# Notely — Notion-like website
+
+A single-file, Notion-style workspace website: block editor with slash commands,
+nested pages, databases (table + board views), search, sharing/comments UI,
+templates, and dark mode. No build step and no dependencies — just `index.html`.
+
+> Note: this is a front-end demo site. Each visitor's edits save in **their own
+> browser** (localStorage). There is no server/database, so data does not sync
+> between devices or users.
+
+## Option A — Publish via the GitHub website (easiest, nothing to install)
+
+1. Download `notely-website.zip` (next to this folder) and unzip it.
+   You'll see `index.html`, `README.md`, and `.nojekyll`.
+2. Go to [github.com](https://github.com) and sign in. Click **+ → New repository**.
+3. Name the repo, e.g. `notely` — make sure **Public** is selected — then **Create repository**.
+   (Tip: naming it `<your-username>.github.io` puts the site at `https://<your-username>.github.io/`.)
+4. On the new repo page, click **Add file → Upload files**, then drag in `index.html`
+   (and `.nojekyll` / this README if you like). Click **Commit changes**.
+5. Open the repo's **Settings → Pages**.
+   Under *Build and deployment*, set **Source: Deploy from a branch**,
+   **Branch: `main` / `(root)`**, then **Save**.
+6. Wait 1–2 minutes, then visit your site:
+   **`https://<your-username>.github.io/<repo-name>/`**
+
+Done — your Notely site is live. 🎉
+(A green banner appears in Settings → Pages once the first deploy succeeds.
+Hard-refresh with `Ctrl+Shift+R` if you still see a 404.)
+
+## Option B — Push with Git (command line)
+
+```bash
+cd notely-website
+git init -b main
+git add .
+git commit -m "Add Notely website"
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+```
+
+Then enable **Settings → Pages** (Deploy from a branch → `main` / `(root)`) as in step 5 above.
+
+## Run locally
+
+Open `index.html` directly in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 8000   # then visit http://localhost:8000
+```
