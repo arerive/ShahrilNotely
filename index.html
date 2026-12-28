@@ -690,16 +690,10 @@ function seedState(){
     {id:"c_effort",name:"Effort",type:"number",options:[]},
     {id:"c_due",name:"Due",type:"date",options:[]},
     {id:"c_owner",name:"Owner",type:"person",options:[]}];
-  const readingCols=[
-    {id:"r_status",name:"Status",type:"select",options:["Not started","Reading","Finished"]},
-    {id:"r_author",name:"Author",type:"text",options:[]},
-    {id:"r_rating",name:"Rating",type:"number",options:[]}];
   function dbRow(cols,title,vals){const cells={};cols.forEach(c=>cells[c.id]="");cells[cols[0].id]=title;Object.assign(cells,vals||{});return{id:uid(),cells:cells};}
   const colsWithTitle=function(cols){return[{id:"c_name",name:"Name",type:"title",options:[]}].concat(cols);};
   const rc=colsWithTitle(roadmapCols);
   const roadmap={columns:rc,rows:[]};
-  const bc=colsWithTitle(readingCols);
-  const reading={columns:bc,rows:[]};
   const _seedDate=new Date(now);
   const _plus=function(n){return isoFromDate(new Date(now+n*day));};
   const _monthEnd=isoFromDate(new Date(_seedDate.getFullYear(),_seedDate.getMonth()+1,0));
@@ -708,7 +702,7 @@ function seedState(){
     {id:"t_status",name:"Status",type:"select",options:["Not started","In progress","Done"]},
     {id:"t_priority",name:"Priority",type:"select",options:["High","Medium","Low"]},
     {id:"t_due",name:"Due",type:"date",options:[]},
-    {id:"t_category",name:"Category",type:"select",options:["General","Follow-up","Goal","Reminder"]}]);
+    {id:"t_category",name:"Category",type:"select",options:["General","Follow-up"]}]);
   const tasksDB={columns:taskCols,rows:[]};
   const healthCols=colsWithTitle([
     {id:"h_category",name:"Category",type:"select",options:["Gym workout","Cardio","Walking","Weight tracking"]},
@@ -733,9 +727,13 @@ function seedState(){
     {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[10].css,parentId:null,favorite:true,trashed:false,locked:true,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
       blocks:[
         B("home-dashboard",""),
-        B("child-page","",{childId:"p5"}),
-        B("child-page","",{childId:"p7"}),
-        B("child-page","",{childId:"p6"}) ]},
+        B("child-page","",{childId:"p8"}),
+        B("child-page","",{childId:"p12"}),
+        B("child-page","",{childId:"p9"}),
+        B("child-page","",{childId:"p10"}),
+        B("child-page","",{childId:"p11"}),
+        B("child-page","",{childId:"p2"}),
+        B("child-page","",{childId:"p13"}) ]},
     {id:"p8",title:"Tasks",icon:"✅",cover:"",parentId:null,favorite:true,trashed:false,locked:false,isDatabase:true,dbView:"table",database:tasksDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000},
     {id:"p9",title:"Health & Fitness",icon:"🏃",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:healthDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
     {id:"p10",title:"Family & Lifestyle",icon:"🧑‍🧑‍🧒",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:familyDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
@@ -747,25 +745,6 @@ function seedState(){
     {id:"p13",title:"Settings",icon:"⚙️",cover:"",parentId:null,favorite:true,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000,
       blocks:[
         B("settings-panel","")]},
-    {id:"p5",title:"Travel Plans — Kyoto",icon:"✈️",cover:GRADIENTS[3].css,parentId:"p4",favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-9*day,updatedAt:now-3*day,
-      blocks:[
-        B("text","Five days in Kyoto — temples, ramen, and one very serious stationery shopping list."),
-        B("h2","Must see"),
-        B("bullet","Fushimi Inari at sunrise (beat the crowds)"),
-        B("bullet","Arashiyama bamboo grove"),
-        B("bullet","Nishiki Market grazing tour"),
-        B("h2","Budget (¥)"),
-        B("table","",{rows:[["Item","Est. cost","Booked?"],["Flights","RM 1,450","Yes"],["Ryokan · 4 nights","¥68,000","No"],["Transit pass","¥5,000","No"],["Food fund","¥40,000","—"]]}),
-        B("callout","Book the ryokan before Friday — cherry-blossom dates fill up fast!")]},
-    {id:"p7",title:"Weekly Journal",icon:"📖",cover:"",parentId:"p4",favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-6*day,updatedAt:now-5*day,
-      blocks:[
-        B("callout","One win, one lesson, one intention."),
-        B("h2","This week's win"),
-        B("text","Shipped the new roadmap board and it instantly made planning calmer."),
-        B("h2","Lesson"),
-        B("text","Small daily writing beats occasional marathon sessions."),
-        B("todo","Write next Sunday's entry")]},
-    {id:"p6",title:"Reading List",icon:"📚",cover:"",parentId:"p4",favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:reading,blocks:[],comments:[],shares:[],createdAt:now-12*day,updatedAt:now-4*day},
     {id:"p3",title:"Meeting Notes",icon:"📝",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-2*day,updatedAt:now-2*day,
       blocks:[
         B("text","<strong>Dec 22 sync</strong> · Attendees: Alex, Maya, Sam"),
@@ -777,7 +756,7 @@ function seedState(){
         B("todo","Sam: draft API migration plan"),
         B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,homepageQuickLinksV1:true,removeDemoPagesV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -963,6 +942,47 @@ function ensureClearedAllTabs(){
   });
 }
 ensureClearedAllTabs();
+function ensureHomepageQuickLinks(){
+  if(state.homepageQuickLinksV1)return;
+  state.homepageQuickLinksV1=true;
+  const home=homePage();
+  if(home&&!home.isDatabase){
+    home.blocks=home.blocks||[];
+    ["p8","p12","p9","p10","p11","p2","p13"].forEach(function(cid){
+      const target=getPage(cid);
+      if(!target||target.trashed)return;
+      if(!home.blocks.some(function(b){return b.type==="child-page"&&b.childId===cid;}))
+        home.blocks.push(B("child-page","",{childId:cid}));
+    });
+  }
+  const tp=namedDbPage("p8","Tasks");
+  if(tp&&tp.database){
+    (tp.database.columns||[]).forEach(function(c){
+      if((c.name||"").toLowerCase()==="category"&&Array.isArray(c.options))
+        c.options=c.options.filter(function(o){return !/^(goal|reminder)$/i.test(String(o).trim());});
+    });
+  }
+}
+ensureHomepageQuickLinks();
+function ensureRemoveDemoPages(){
+  if(state.removeDemoPagesV1)return;
+  state.removeDemoPagesV1=true;
+  const demoIds=["p5","p6","p7"];
+  state.pages.forEach(function(pg){
+    if(demoIds.indexOf(pg.id)>=0)pg.trashed=true;
+    if(!pg.isDatabase&&pg.blocks){
+      (function strip(list){
+        for(let i=list.length-1;i>=0;i--){
+          const b=list[i];
+          if(b.type==="child-page"&&demoIds.indexOf(b.childId)>=0)list.splice(i,1);
+          else if(b.children)strip(b.children);
+        }
+      })(pg.blocks);
+    }
+  });
+  demoIds.forEach(function(id){expandedSet.delete(id);});
+}
+ensureRemoveDemoPages();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
@@ -1216,14 +1236,6 @@ function homeDashboardHTML(b,page){
     const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";if(da!==db2)return da<db2?-1:1;
     return a.title<b2.title?-1:1;
   }).slice(0,3);
-  const pendingSoon=pending.slice().sort(function(a,b2){const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";return da<db2?-1:da>db2?1:(a.title<b2.title?-1:1);}).slice(0,4);
-  const monthPrefix=today.slice(0,7);
-  const goals=tasks.filter(function(t){return /goal/i.test(t.category)&&!isDoneStatus(t.status);}).sort(function(a,b2){const am=a.due&&a.due.slice(0,7)===monthPrefix?0:1,bm=b2.due&&b2.due.slice(0,7)===monthPrefix?0:1;if(am!==bm)return am-bm;const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";return da<db2?-1:1;});
-  const goal=goals[0]||pending.filter(function(t){return priorityWeight(t.priority)===0&&t.due&&t.due.slice(0,7)===monthPrefix;})[0]||null;
-  const fam=dbInfos("p10","Family & Lifestyle");
-  const reminders=tasks.filter(function(t){return /reminder/i.test(t.category)&&!isDoneStatus(t.status);}).map(function(t){return{title:t.title,due:t.due};})
-    .concat(fam.filter(function(t){return /important/i.test(t.category)&&!isDoneStatus(t.status);}).map(function(t){return{title:t.title,due:t.due};}))
-    .sort(function(a,b2){const da=a.due||"9999-12-31",db2=b2.due||"9999-12-31";return da<db2?-1:da>db2?1:0;}).slice(0,3);
   function dotClass(it){if(it.kind==="due")return"due";const c=calCatLabel(it.cat).toLowerCase();return c==="meeting"?"meeting":c==="travel"?"travel":"";}
   function badgeText(it){if(it.kind==="due")return it.cat||it.source||"Due";return calCatLabel(it.cat);}
   function datedRow(it,showDate){
@@ -1247,21 +1259,6 @@ function homeDashboardHTML(b,page){
   h+='<div class="dash-card"><h3>🔔 Upcoming event</h3>';
   if(upcoming){h+='<div class="dash-big">'+esc(upcoming.title)+'</div><div class="dash-sub">'+esc(parseISODate(upcoming.date).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"}))+' · '+esc(badgeText(upcoming))+'</div>';}
   else h+='<div class="dash-empty">No upcoming events. Add appointments in the Calendar tab.</div>';
-  h+='</div>';
-  // Pending task
-  h+='<div class="dash-card"><h3>⏳ Pending task<span class="dash-count">'+pending.length+' pending</span></h3>';
-  if(pendingSoon.length){pendingSoon.forEach(function(t){h+='<div class="dash-item"><span class="dash-dot due"></span><span class="dash-item-title">'+esc(t.title)+'</span><span class="dash-date'+(t.due&&t.due<today?" overdue":"")+'">'+esc(dueLabel(t.due)||"No date")+'</span></div>';});}
-  else h+='<div class="dash-empty">All tasks complete 🎉</div>';
-  h+='</div>';
-  // Monthly goal
-  h+='<div class="dash-card"><h3>🎯 Monthly goal</h3>';
-  if(goal){h+='<div class="dash-big">'+esc(goal.title)+'</div><div class="dash-sub">'+([goal.due?fmtDate(goal.due):"",goal.status].filter(Boolean).join(" · "))+'</div>';}
-  else h+='<div class="dash-empty">No monthly goal yet — add a task in the Tasks tab and set its Category to Goal.</div>';
-  h+='</div>';
-  // Important reminder
-  h+='<div class="dash-card dash-wide"><h3>📌 Important reminder</h3>';
-  if(reminders.length){reminders.forEach(function(r){h+='<div class="dash-item"><span class="dash-dot due"></span><span class="dash-item-title">'+esc(r.title)+'</span>'+(r.due?'<span class="dash-date'+(r.due<today?" overdue":"")+'">'+esc(dueLabel(r.due))+'</span>':"")+'</div>';});}
-  else h+='<div class="dash-empty">No reminders — add a Reminder task in Tasks, or an Important date in Family &amp; Lifestyle.</div>';
   h+='</div>';
   // (The calendar card lives at the top of the homepage now)
   h+='<div class="dash-note">Homepage is read-only — edit tasks, appointments, health, family and ibadah items in their own tabs and they sync here automatically.</div>';
