@@ -429,6 +429,9 @@ td.row-handle button:hover{background:var(--hover)}
 .tpl-card .tpl-icon{font-size:26px;margin-bottom:9px}
 .tpl-card b{display:block;font-size:14px;margin-bottom:3px}
 .tpl-card span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block}
+.home-templates{margin-top:22px}
+.home-templates>h3{font-size:16px;margin:0 0 4px}
+.home-templates-sub{color:var(--muted);font-size:13px;margin:0 0 12px}
 .btn{border-radius:8px;padding:7px 15px;font-size:13.5px;font-weight:500;border:1px solid var(--border2);background:var(--card)}
 .btn:hover{background:var(--hover)}
 .btn.primary{background:var(--ombre);border-color:transparent;color:#fff}
@@ -727,13 +730,7 @@ function seedState(){
     {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[10].css,parentId:null,favorite:true,trashed:false,locked:true,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
       blocks:[
         B("home-dashboard",""),
-        B("child-page","",{childId:"p8"}),
-        B("child-page","",{childId:"p12"}),
-        B("child-page","",{childId:"p9"}),
-        B("child-page","",{childId:"p10"}),
-        B("child-page","",{childId:"p11"}),
-        B("child-page","",{childId:"p2"}),
-        B("child-page","",{childId:"p13"}) ]},
+        B("template-links","") ]},
     {id:"p8",title:"Tasks",icon:"✅",cover:"",parentId:null,favorite:true,trashed:false,locked:false,isDatabase:true,dbView:"table",database:tasksDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-3600000},
     {id:"p9",title:"Health & Fitness",icon:"🏃",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:healthDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
     {id:"p10",title:"Family & Lifestyle",icon:"🧑‍🧑‍🧒",cover:"",parentId:null,favorite:false,trashed:false,locked:false,isDatabase:true,dbView:"table",database:familyDB,blocks:[],comments:[],shares:[],createdAt:now-2*day,updatedAt:now-day},
@@ -756,7 +753,7 @@ function seedState(){
         B("todo","Sam: draft API migration plan"),
         B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,homepageQuickLinksV1:true,removeDemoPagesV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,homepageQuickLinksV1:true,removeDemoPagesV1:true,homepageTemplatesV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -983,6 +980,18 @@ function ensureRemoveDemoPages(){
   demoIds.forEach(function(id){expandedSet.delete(id);});
 }
 ensureRemoveDemoPages();
+function ensureHomepageTemplates(){
+  if(state.homepageTemplatesV1)return;
+  state.homepageTemplatesV1=true;
+  const home=homePage();
+  if(!home||home.isDatabase)return;
+  home.blocks=(home.blocks||[]).filter(function(b){
+    return !(b.type==="child-page"&&["p8","p12","p9","p10","p11","p2","p13"].indexOf(b.childId)>=0);
+  });
+  if(!home.blocks.some(function(b){return b.type==="template-links";}))
+    home.blocks.push(B("template-links",""));
+}
+ensureHomepageTemplates();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
@@ -1338,10 +1347,22 @@ function calendarHTML(b,page){
   h+='</div></div>';
   return h;
 }
+function templateLinksHTML(){
+  const card=(tpl,icon,title,desc)=>'<button type="button" class="tpl-card" data-action="create-template" data-template="'+tpl+'"><div class="tpl-icon">'+icon+'</div><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></button>';
+  return'<div class="home-templates"><h3>📋 Templates</h3><p class="home-templates-sub">Tap a template below to create a new page — for easy access.</p><div class="tpl-grid">'
+    +card("blank","📄","Blank page","A clean slate")
+    +card("todo","☑","To-do list","Checklist with headings")
+    +card("meeting","📝","Meeting notes","Attendees, agenda, actions")
+    +card("journal","📖","Journal","Win, lesson, intention")
+    +card("database","▦","Table database","Status, priority, due dates")
+    +card("board","▥","Project board","Drag cards between stages")
+    +"</div></div>";
+}
 function specialHTML(b,page){
   if(b.type==="home-dashboard")return homeDashboardHTML(b,page);
   if(b.type==="calendar")return calendarHTML(b,page);
   if(b.type==="settings-panel")return settingsPanelHTML();
+  if(b.type==="template-links")return templateLinksHTML();
   if(b.type==="divider")return'<div class="divider"><hr></div>';
   if(b.type==="image"){
     const g=GRADIENTS[b.coverIdx||0];
@@ -1378,7 +1399,7 @@ function buildBlockEl(b,page,nums,index,isFirst){
     if(b.children&&b.children.length){
       main+='<div class="toggle-children"'+(b.open?"":" style=\"display:none\"")+"></div>";
     }
-  }else if(["divider","image","table","child-page","code","calendar","home-dashboard","settings-panel"].includes(b.type)){
+  }else if(["divider","image","table","child-page","code","calendar","home-dashboard","settings-panel","template-links"].includes(b.type)){
     main=specialHTML(b,page);
   }else{
     main=contentHTML(b,page,index,isFirst);
