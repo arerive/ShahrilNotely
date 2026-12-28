@@ -271,6 +271,28 @@ button.cal-item:hover{border-color:var(--accent)}
 .cal-add-input:focus{border-color:var(--accent)}
 .cal-add-btn{background:var(--ombre);color:#fff;border-radius:7px;padding:7px 13px;font-size:13px;font-weight:500;flex:none}
 .cal-add-btn:hover{filter:brightness(1.07)}
+.todo-list-block{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--card)}
+.todo-progress{height:8px;border-radius:99px;background:var(--hover);overflow:hidden;margin-bottom:10px}
+.todo-progress-bar{height:100%;background:var(--ombre);border-radius:99px;transition:width .2s}
+.todo-progress-label{font-size:12.5px;color:var(--muted);margin-bottom:9px;font-weight:600}
+.todo-item{display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:14.5px}
+.todo-item .check-box{flex:none;cursor:pointer}
+.todo-item.checked .check-box{background:var(--ombre);border-color:transparent}
+.todo-item.checked .check-box:after{content:"✓"}
+.todo-item-title{flex:1;min-width:0;outline:none;border-radius:4px;padding:1px 3px}
+.todo-item-title:focus{background:var(--bg2)}
+.todo-item.checked .todo-item-title{color:var(--muted);text-decoration:line-through}
+.todo-del{color:var(--faint);width:24px;height:24px;border-radius:5px;font-size:15px;flex:none;line-height:1}
+.todo-del:hover{background:var(--hover);color:var(--danger)}
+.todo-add-row{display:flex;gap:7px;margin-top:10px}
+.todo-add-input{flex:1;border:1px solid var(--border2);border-radius:7px;background:var(--input);padding:7px 10px;font-size:13.5px;outline:none;color:var(--text);min-width:0}
+.todo-add-input:focus{border-color:var(--accent)}
+.todo-add-btn{background:var(--ombre);color:#fff;border-radius:7px;padding:7px 13px;font-size:13px;font-weight:500;flex:none}
+.todo-add-btn:hover{filter:brightness(1.07)}
+.todo-clear-row{margin-top:9px;text-align:right}
+.todo-clear-btn{font-size:12.5px;color:var(--muted);padding:4px 8px;border-radius:6px}
+.todo-clear-btn:hover{background:var(--hover);color:var(--text)}
+.todo-empty{color:var(--muted);font-size:13.5px;padding:4px 2px}
 @media (max-width:760px){
   .cal-day{min-height:48px;padding:5px 5px}
   .cal-entry{font-size:10px;padding:1px 4px}
@@ -657,13 +679,12 @@ function defaultDatabase(){
 }
 function templateBlocks(kind){
   if(kind==="todo")return[
-    B("h1","Today's focus"),
-    B("todo","Plan the day in 5 minutes",{checked:true}),
-    B("todo","Deep work block — no meetings"),
-    B("todo","Review priorities and update your plans"),
-    B("h2","Later this week"),
-    B("todo","Follow up with the team"),
-    B("todo","Wrap up loose ends")];
+    B("h1","To-do list"),
+    B("todo-list","",{todos:[
+      {id:uid(),title:"Add your first task below",done:false},
+      {id:uid(),title:"Tap the checkbox when a task is done",done:false},
+      {id:uid(),title:"Tap a task's words to edit it",done:false},
+      {id:uid(),title:"Clear completed tasks when you are done",done:false}]})];
   if(kind==="meeting")return[
     B("text","<strong>Attendees:</strong> Alex, Sam, Maya"),
     B("h2","Agenda"),
@@ -1375,18 +1396,44 @@ function templateLinksHTML(){
   const card=(tpl,icon,title,desc)=>'<button type="button" class="tpl-card" data-action="create-template" data-template="'+tpl+'"><div class="tpl-icon">'+icon+'</div><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></button>';
   return'<div class="home-templates"><h3>📋 Templates</h3><p class="home-templates-sub">Tap a template below to create a new page — for easy access.</p><div class="tpl-grid">'
     +card("blank","📄","Blank page","A clean slate")
-    +card("todo","☑","To-do list","Checklist with headings")
+    +card("todo","☑","To-do list","Add, check off & clear tasks")
     +card("meeting","📝","Meeting notes","Attendees, agenda, actions")
     +card("journal","📖","Journal","Win, lesson, intention")
     +card("database","▦","Table database","Status, priority, due dates")
     +card("board","▥","Project board","Drag cards between stages")
     +"</div></div>";
 }
+function todoListHTML(b,page){
+  const items=Array.isArray(b.todos)?b.todos:[];
+  const done=items.filter(function(x){return x.done;}).length;
+  const pct=items.length?Math.round(done/items.length*100):0;
+  let h='<div class="todo-list-block">';
+  h+='<div class="todo-progress-label">'+done+' of '+items.length+' done'+(items.length?(' · '+pct+'%'):"")+'</div>';
+  h+='<div class="todo-progress"><div class="todo-progress-bar" style="width:'+pct+'%"></div></div>';
+  if(items.length){
+    items.forEach(function(it){
+      h+='<div class="todo-item'+(it.done?' checked':"")+'">'
+        +'<span class="check-box" data-action="todo-item-toggle" data-block-id="'+b.id+'" data-item-id="'+it.id+'" role="checkbox" aria-checked="'+!!it.done+'" title="Mark '+(it.done?'not done':'done')+'"></span>'
+        +'<span class="todo-item-title" data-todo-title data-block-id="'+b.id+'" data-item-id="'+it.id+'" contenteditable="'+(page.locked?"false":"true")+'" spellcheck="false" title="Click to edit">'+esc(it.title)+'</span>'
+        +(page.locked?"":'<button type="button" class="todo-del" data-action="todo-item-delete" data-block-id="'+b.id+'" data-item-id="'+it.id+'" title="Delete to-do" aria-label="Delete to-do">×</button>')
+        +'</div>';
+    });
+  }else{
+    h+='<div class="todo-empty">🎉 All clear — no to-dos yet. Add your first one below.</div>';
+  }
+  if(!page.locked){
+    h+='<div class="todo-add-row"><input class="todo-add-input" data-block-id="'+b.id+'" placeholder="Add a to-do and press Enter…" aria-label="New to-do title"><button type="button" class="todo-add-btn" data-action="todo-item-add" data-block-id="'+b.id+'">Add</button></div>';
+    if(done)h+='<div class="todo-clear-row"><button type="button" class="todo-clear-btn" data-action="todo-clear-done" data-block-id="'+b.id+'">Clear completed ('+done+')</button></div>';
+  }
+  h+='</div>';
+  return h;
+}
 function specialHTML(b,page){
   if(b.type==="home-dashboard")return homeDashboardHTML(b,page);
   if(b.type==="calendar")return calendarHTML(b,page);
   if(b.type==="settings-panel")return settingsPanelHTML();
   if(b.type==="template-links")return templateLinksHTML();
+  if(b.type==="todo-list")return todoListHTML(b,page);
   if(b.type==="divider")return'<div class="divider"><hr></div>';
   if(b.type==="image"){
     const g=GRADIENTS[b.coverIdx||0];
@@ -1423,7 +1470,7 @@ function buildBlockEl(b,page,nums,index,isFirst){
     if(b.children&&b.children.length){
       main+='<div class="toggle-children"'+(b.open?"":" style=\"display:none\"")+"></div>";
     }
-  }else if(["divider","image","table","child-page","code","calendar","home-dashboard","settings-panel","template-links"].includes(b.type)){
+  }else if(["divider","image","table","child-page","code","calendar","home-dashboard","settings-panel","template-links","todo-list"].includes(b.type)){
     main=specialHTML(b,page);
   }else{
     main=contentHTML(b,page,index,isFirst);
@@ -1842,7 +1889,7 @@ function createMenuHTML(){
   const item=(tpl,icon,label,desc)=>'<button class="menu-item" data-action="create-template" data-template="'+tpl+'"><span class="slash-item-icon">'+icon+'</span><span><span style="display:block;font-weight:500">'+label+'</span><span class="mi-sub">'+desc+"</span></span></button>";
   return'<div class="menu-label">Create new page</div>'
     +item("blank","📄","Blank page","Start from scratch")
-    +item("todo","☑","To-do list","A simple checklist")
+    +item("todo","☑","To-do list","Add, check off & clear tasks")
     +item("meeting","📝","Meeting notes","Agenda, notes & actions")
     +item("journal","📖","Journal entry","Reflect on your day")
     +'<div class="menu-sep"></div><div class="menu-label">Databases</div>'
@@ -1867,7 +1914,7 @@ function templatesModalHTML(){
     +'<h2 class="modal-title">Templates</h2><p class="modal-sub">Start a page from a template — everything is editable afterwards.</p>'
     +'<div class="tpl-grid">'
     +card("blank","📄","Blank page","A clean slate")
-    +card("todo","☑","To-do list","Checklist with headings")
+    +card("todo","☑","To-do list","Add, check off & clear tasks")
     +card("meeting","📝","Meeting notes","Attendees, agenda, actions")
     +card("journal","📖","Journal","Win, lesson, intention")
     +card("database","▦","Table database","Status, priority, due dates")
@@ -2394,6 +2441,32 @@ function handleAction(action,el,e){
       if(b.calEvents&&b.calEvents[date])b.calEvents[date]=b.calEvents[date].filter(function(ev){return ev.id!==el.dataset.eventId;});
       touch(page);save();renderBlocks();return;}
     case"cal-open-due":navigate(el.dataset.pageId);return;
+    case"todo-item-toggle":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b||!Array.isArray(b.todos))return;
+      const it=b.todos.find(function(x){return x.id===el.dataset.itemId;});if(!it)return;
+      it.done=!it.done;touch(page);save();renderBlocks();return;}
+    case"todo-item-add":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      if(!Array.isArray(b.todos))b.todos=[];
+      const wrap=blockEl(b.id);const inp=wrap&&wrap.querySelector(".todo-add-input");
+      const title=inp?inp.value.trim():"";
+      if(!title){if(inp)inp.focus();toast("Type a to-do first");return;}
+      b.todos.push({id:uid(),title:title,done:false});
+      touch(page);save();renderBlocks();
+      const nw=blockEl(b.id);const ni=nw&&nw.querySelector(".todo-add-input");if(ni)ni.focus();
+      return;}
+    case"todo-item-delete":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b||!Array.isArray(b.todos))return;
+      b.todos=b.todos.filter(function(x){return x.id!==el.dataset.itemId;});
+      touch(page);save();renderBlocks();return;}
+    case"todo-clear-done":{
+      if(guardLocked())return;
+      const b=findBlock(page,el.dataset.blockId);if(!b||!Array.isArray(b.todos))return;
+      b.todos=b.todos.filter(function(x){return !x.done;});
+      touch(page);save();renderBlocks();toast("Completed to-dos cleared");return;}
     /* format */
     case"format":{
       if(guardLocked())return;
@@ -2583,6 +2656,16 @@ const MARKDOWN=[
   [/^[-*]\s/,"bullet"],[/^\d+[.)]\s/,"numbered"],
   [/^\[\s?\]\s/,"todo"],[/^>\s/,"quote"]
 ];
+document.addEventListener("focusout",function(e){
+  const t=e.target;
+  if(!t||!t.classList||!t.classList.contains("todo-item-title"))return;
+  const pg=curPage();if(!pg||pg.isDatabase||pg.locked)return;
+  const b=findBlock(pg,t.dataset.blockId);if(!b||!Array.isArray(b.todos))return;
+  const it=b.todos.find(function(x){return x.id===t.dataset.itemId;});if(!it)return;
+  const nt=(t.textContent||"").trim();
+  if(nt&&nt!==it.title){it.title=nt;touch(pg);save();}
+  else if(!nt){t.textContent=it.title;}
+});
 document.addEventListener("input",e=>{
   const t=e.target;
   // search input
@@ -2722,6 +2805,16 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();
     const btn=$('[data-action="add-select-option"]');if(btn)handleAction("add-select-option",btn,e);
     return;
+  }
+  if(t.classList&&t.classList.contains("todo-add-input")&&e.key==="Enter"){
+    e.preventDefault();
+    const tw=t.closest&&t.closest(".todo-list-block");
+    const tbtn=tw&&tw.querySelector('[data-action="todo-item-add"]');
+    if(tbtn)handleAction("todo-item-add",tbtn,e);
+    return;
+  }
+  if(t.classList&&t.classList.contains("todo-item-title")&&e.key==="Enter"){
+    e.preventDefault();t.blur();return;
   }
   if(t.classList&&t.classList.contains("cal-add-input")&&e.key==="Enter"){
     e.preventDefault();
