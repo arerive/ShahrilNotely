@@ -677,13 +677,18 @@ function defaultDatabase(){
   const rows=[0,1,2].map(()=>{const c={};cols.forEach(col=>c[col.id]=col.type==="checkbox"?false:"");return{id:uid(),cells:c};});
   return{columns:cols,rows:rows};
 }
+const TEMPLATE_TITLES={blank:"New page",todo:"To do list",meeting:"Meeting notes",journal:"Journal",database:"Table database",board:"Project board"};
 function templateBlocks(kind){
   if(kind==="todo")return[
-    B("h1","To-do list"),
+    B("h1","To do list"),
+    B("h2","Today"),
     B("todo-list","",{todos:[
       {id:uid(),title:"Add your first task below",done:false},
       {id:uid(),title:"Tap the checkbox when a task is done",done:false},
-      {id:uid(),title:"Tap a task's words to edit it",done:false},
+      {id:uid(),title:"Tap a task's words to edit it",done:false}]}),
+    B("h2","Later this week"),
+    B("todo-list","",{todos:[
+      {id:uid(),title:"Add tasks for later in the week",done:false},
       {id:uid(),title:"Clear completed tasks when you are done",done:false}]})];
   if(kind==="meeting")return[
     B("text","<strong>Attendees:</strong> Alex, Sam, Maya"),
@@ -1799,6 +1804,7 @@ function createPage(opts){
   return page;
 }
 function applyTemplateToPage(page,kind){
+  if(!(page.title||"").trim()&&TEMPLATE_TITLES[kind])page.title=TEMPLATE_TITLES[kind];
   if(kind==="database"||kind==="board"){
     page.isDatabase=true;page.dbView=kind;if(!page.database)page.database=defaultDatabase();
     if(kind==="board"){
@@ -1966,8 +1972,8 @@ function settingsPanelHTML(){
     +'<div class="field-label">Theme</div>'
     +'<div class="seg"><button data-action="set-theme" data-theme-val="light" class="'+(theme==="light"?"active":"")+'">☀️ Light</button><button data-action="set-theme" data-theme-val="dark" class="'+(theme==="dark"?"active":"")+'">🌙 Dark</button></div>'
     +'<div class="field-label">Your data</div>'
-    +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" data-action="export-data">⬇ Export workspace (.json)</button><button class="btn danger" data-action="reset-data">Reset workspace</button></div>'
-    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Notely stores everything locally in this browser (localStorage). Export a backup before clearing site data.</p>';
+    +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" data-action="export-data">⬇ Export workspace (.json)</button><button class="btn" data-action="import-data">⬆ Import workspace (.json)</button><button class="btn danger" data-action="reset-data">Reset workspace</button></div>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Notely stores everything locally in this browser (localStorage). Export a backup before clearing site data. Cross-device: export on one device, then Import the file on the other — importing replaces the current workspace on that device.</p>';
   h+='</div>';
   return h;
 }
@@ -2037,8 +2043,8 @@ function settingsHTML(){
     +'<div class="field-label">Theme</div>'
     +'<div class="seg"><button data-action="set-theme" data-theme-val="light" class="'+(theme==="light"?"active":"")+'">☀️ Light</button><button data-action="set-theme" data-theme-val="dark" class="'+(theme==="dark"?"active":"")+'">🌙 Dark</button></div>'
     +'<div class="field-label">Your data</div>'
-    +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" data-action="export-data">⬇ Export workspace (.json)</button><button class="btn danger" id="resetBtn" data-action="reset-data">Reset workspace</button></div>'
-    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Notely stores everything locally in this browser (localStorage). Export a backup before clearing site data.</p>'
+    +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" data-action="export-data">⬇ Export workspace (.json)</button><button class="btn" data-action="import-data">⬆ Import workspace (.json)</button><button class="btn danger" id="resetBtn" data-action="reset-data">Reset workspace</button></div>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Notely stores everything locally in this browser (localStorage). Export a backup before clearing site data. Cross-device: export on one device, then Import the file on the other — importing replaces the current workspace on that device.</p>'
     +"</div>";
 }
 function trashHTML(){
@@ -2192,7 +2198,8 @@ function handleAction(action,el,e){
     case"create-template":{
       const kind=el.dataset.template;
       const isDb=kind==="database"||kind==="board";
-      const p=createPage({isDatabase:isDb,dbView:kind==="board"?"board":"table",blocks:isDb?[]:templateBlocks(kind)});
+      const home=homePage();
+      const p=createPage({title:TEMPLATE_TITLES[kind]||"",parentId:home?home.id:null,isDatabase:isDb,dbView:kind==="board"?"board":"table",blocks:isDb?[]:templateBlocks(kind)});
       if(kind==="board")applyTemplateToPage(p,"board");
       save();closeModal();navigate(p.id,true);
       toast("Page created from template");
@@ -2236,6 +2243,39 @@ function handleAction(action,el,e){
         const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="notely-workspace.json";a.click();
         setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Workspace exported");
       }catch(err){toast("Export failed in this preview — try opening the downloaded file in a browser");}
+      return;}
+    case"import-data":{
+      const input=document.createElement("input");
+      input.type="file";input.accept=".json,application/json";
+      input.onchange=function(){
+        try{input.remove();}catch(e){}
+        const file=input.files&&input.files[0];if(!file)return;
+        const reader=new FileReader();
+        reader.onload=function(){
+          try{
+            const data=JSON.parse(String(reader.result||""));
+            if(!data||!Array.isArray(data.pages)||!data.pages.length)throw new Error("bad workspace file");
+            state=data;
+            if(!state.workspaceName)state.workspaceName="Shahril Workspace";
+            if(state.theme!=="dark")state.theme="light";
+            expandedSet=new Set(state.expanded||[]);
+            currentPageId=(state.currentPageId&&state.pages.some(function(p){return p.id===state.currentPageId&&!p.trashed;}))?state.currentPageId:null;
+            ui.calEdit=null;ui.commentsOpen=false;
+            ensureHomeCalendar();ensurePersonalHomeHomepage();ensureLifeTabs();ensureGoldBlueTemplate();
+            ensureEmptyCalendarAndSettings();ensureClearedTasks();ensureClearedAllTabs();
+            ensureHomepageQuickLinks();ensureRemoveDemoPages();ensureHomepageTemplates();
+            ensureRemoveRoadmap();ensureRemoveUntitledMeeting();
+            ensureCurrentPage();
+            document.documentElement.dataset.theme=state.theme;
+            save();closeModal();renderAll();
+            toast("Workspace imported — this device now matches your exported copy");
+          }catch(err){toast("Import failed — that file is not a valid workspace export");}
+        };
+        reader.readAsText(file);
+      };
+      document.body.appendChild(input);
+      input.click();
+      setTimeout(function(){try{input.remove();}catch(e){}},60000);
       return;}
     case"reset-data":{
       if(!el.dataset.armed){el.dataset.armed="1";el.classList.add("armed");el.textContent="Click again to confirm reset";return;}
