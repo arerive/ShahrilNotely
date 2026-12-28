@@ -925,6 +925,66 @@ function calendarItemsForDate(iso,b,dbMap){
   const own=((b.calEvents&&b.calEvents[iso])||[]).map(function(ev){return{kind:"event",id:ev.id,title:ev.title||"",date:iso};});
   return own.concat((dbMap&&dbMap[iso])||[]);
 }
+/* ---------- Apple Calendar (.ics) export & feed ---------- */
+const APPLE_FEED_URL="https://arerive.github.io/ShahrilNotely/calendar.ics";
+function icsEscapeText(s){return String(s||"").replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");}
+function icsFoldLine(line){
+  if(line.length<=75)return line;
+  let out=line.slice(0,75),rest=line.slice(75);
+  while(rest.length>74){out+="\r\n "+rest.slice(0,74);rest=rest.slice(74);}
+  return out+"\r\n "+rest;
+}
+function icsNowStamp(){const d=new Date();const p=function(n){return String(n).padStart(2,"0");};return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+"T"+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())+"Z";}
+function buildICS(events){
+  const stamp=icsNowStamp();
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Notely//Shahril Workspace//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:"+icsEscapeText(state.workspaceName||"Shahril Workspace")];
+  (events||[]).forEach(function(ev){
+    const date=String(ev.date||"").slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:"+String(ev.uid||uid()).replace(/\s+/g,"-"));
+    lines.push("DTSTAMP:"+stamp);
+    lines.push("DTSTART;VALUE=DATE:"+date.replace(/-/g,""));
+    lines.push("DTEND;VALUE=DATE:"+addDaysISO(date,1).replace(/-/g,""));
+    lines.push("SUMMARY:"+icsEscapeText(ev.title||"Untitled event"));
+    if(ev.description)lines.push("DESCRIPTION:"+icsEscapeText(ev.description));
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.map(icsFoldLine).join("\r\n")+"\r\n";
+}
+function collectCalendarEvents(){
+  const events=[],seen={};
+  function push(ev){if(seen[ev.uid])return;seen[ev.uid]=true;events.push(ev);}
+  visiblePages().forEach(function(p){
+    if(p.isDatabase)return;
+    (function walk(list){(list||[]).forEach(function(b){
+      if(b.type==="calendar"&&b.calEvents){
+        Object.keys(b.calEvents).forEach(function(date){(b.calEvents[date]||[]).forEach(function(x){if(x&&x.title)push({date:date,title:x.title,uid:String(x.id||uid())+"@notely",description:"From Notely · "+(p.title||"Untitled")});});});
+      }
+      if(b.children)walk(b.children);
+    });})(p.blocks||[]);
+  });
+  const dbMap=calendarDBItems();
+  Object.keys(dbMap).forEach(function(date){dbMap[date].forEach(function(it){
+    push({date:date,title:it.title,uid:it.pageId+"-"+it.rowId+"-"+date+"@notely",description:"Due in "+it.pageTitle+(it.status?" · Status: "+it.status:"")+" · From Notely"});
+  });});
+  events.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.title<b.title?-1:a.title>b.title?1:0);});
+  return events;
+}
+function downloadICS(filename,events){
+  try{
+    const blob=new Blob([buildICS(events)],{type:"text/calendar;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},2000);
+    return true;
+  }catch(e){return false;}
+}
+function calIcsBtnHTML(b,it,date){
+  const attrs='data-action="cal-event-ics" data-block-id="'+b.id+'" data-date="'+date+'" data-ev-kind="'+it.kind+'"'+(it.kind==="due"?' data-page-id="'+it.pageId+'" data-row-id="'+it.rowId+'"':' data-event-id="'+it.id+'"');
+  return'<button type="button" class="cal-icon-btn" '+attrs+' title="Download .ics for Apple Calendar" aria-label="Download .ics for Apple Calendar">⤓</button>';
+}
 function calIsEditing(b,it){
   const ed=ui.calEdit;if(!ed||ed.blockId!==b.id)return false;
   if(it.kind==="due")return ed.kind==="due"&&ed.rowId===it.rowId&&ed.pageId===it.pageId;
@@ -951,6 +1011,7 @@ function calendarHTML(b,page){
   let h='<div class="calendar-block">';
   h+='<div class="cal-head"><div class="cal-title">'+svgIcon("cal",17)+esc(monthLabel)+'</div>'
     +'<div class="cal-nav">'
+    +'<button type="button" class="cal-nav-btn" data-action="open-apple-help" title="Link to Apple Calendar (subscribe or export .ics)" aria-label="Apple Calendar">🍎 Apple</button>'
     +'<button type="button" class="cal-nav-btn" data-action="cal-prev" data-block-id="'+b.id+'" title="Previous month" aria-label="Previous month">‹</button>'
     +'<button type="button" class="cal-nav-btn" data-action="cal-today" data-block-id="'+b.id+'" title="Go to today">Today</button>'
     +'<button type="button" class="cal-nav-btn" data-action="cal-next" data-block-id="'+b.id+'" title="Next month" aria-label="Next month">›</button>'
@@ -984,9 +1045,9 @@ function calendarHTML(b,page){
       if(calIsEditing(b,it)){
         h+='<div class="cal-item"><span class="cal-item-dot'+(it.kind==="due"?" due":"")+'"></span>'+calEditRowHTML(b,it)+'<span class="cal-item-kind'+(it.kind==="due"?" due":"")+'">'+(it.kind==="due"?"Due":"Event")+'</span></div>';
       }else if(it.kind==="event"){
-        h+='<div class="cal-item"><span class="cal-item-dot"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind">Event</span>'+(page.locked?"":calEditBtnHTML(b,it,it.date)+'<button type="button" class="cal-del" data-action="cal-delete-event" data-block-id="'+b.id+'" data-date="'+it.date+'" data-event-id="'+it.id+'" title="Delete event" aria-label="Delete event">×</button>')+'</div>';
+        h+='<div class="cal-item"><span class="cal-item-dot"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind">Event</span>'+calIcsBtnHTML(b,it,it.date)+(page.locked?"":calEditBtnHTML(b,it,it.date)+'<button type="button" class="cal-del" data-action="cal-delete-event" data-block-id="'+b.id+'" data-date="'+it.date+'" data-event-id="'+it.id+'" title="Delete event" aria-label="Delete event">×</button>')+'</div>';
       }else{
-        h+='<div class="cal-item"><button type="button" class="cal-item-main" data-action="cal-open-due" data-page-id="'+it.pageId+'" data-row="'+it.rowId+'" title="Open '+esc(it.pageTitle)+'"><span class="cal-item-dot due"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind due">Due</span><span class="cal-item-meta">'+esc(it.pageIcon+" "+it.pageTitle)+(it.status?" · "+esc(it.status):"")+'</span></button>'+(page.locked?"":calEditBtnHTML(b,it,st.selected))+'</div>';
+        h+='<div class="cal-item"><button type="button" class="cal-item-main" data-action="cal-open-due" data-page-id="'+it.pageId+'" data-row="'+it.rowId+'" title="Open '+esc(it.pageTitle)+'"><span class="cal-item-dot due"></span><span class="cal-item-title">'+esc(it.title)+'</span><span class="cal-item-kind due">Due</span><span class="cal-item-meta">'+esc(it.pageIcon+" "+it.pageTitle)+(it.status?" · "+esc(it.status):"")+'</span></button>'+calIcsBtnHTML(b,it,st.selected)+(page.locked?"":calEditBtnHTML(b,it,st.selected))+'</div>';
       }
     });
   }else{
@@ -1529,6 +1590,18 @@ function updatesHTML(){
   });
   return h+"</div>";
 }
+function appleCalendarHTML(){
+  return'<button class="modal-x" data-action="close-modal">'+svgIcon("x",16)+"</button><div class=\"modal-pad\">"
+    +'<h2 class="modal-title">🍎 Apple Calendar</h2><p class="modal-sub">Link this calendar to Apple Calendar — both ways use the standard .ics format.</p>'
+    +'<div class="field-label">1 · Subscribe to the live feed (roadmap due dates)</div>'
+    +'<div class="share-row"><input readonly id="appleFeedInput" value="'+esc(APPLE_FEED_URL)+'"><button class="btn primary" data-action="copy-apple-feed">Copy link</button></div>'
+    +'<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 6px"><b>Mac:</b> Calendar app → File → New Calendar Subscription → paste the link.<br><b>iPhone/iPad:</b> Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar → paste the link.</p>'
+    +'<div class="field-label">2 · Import your own Notely events</div>'
+    +'<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 10px">Export downloads every event and due date in this workspace as <b>shahril-workspace-calendar.ics</b>. Open it with Apple Calendar (double-click the file on a Mac, or Calendar → File → Import) and choose which calendar to add them to. A single event can be exported with the ⤓ button next to it in the calendar.</p>'
+    +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn primary" data-action="cal-export-ics">⤓ Export all events (.ics)</button></div>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin-top:12px">Note: this site is static (no server), so events you add in your browser cannot sync live to Apple Calendar — export and import whenever you want a fresh copy. Re-importing creates duplicates, so delete the previously imported events first if you export again.</p>'
+    +"</div>";
+}
 function shareHTML(page){
   if(!page.shares||!page.shares.length)page.shares=[{name:"Shahril",role:"Owner"}];
   const link="https://notely.app/"+page.id;
@@ -1884,6 +1957,30 @@ function handleAction(action,el,e){
       if(b.calEvents&&b.calEvents[date])b.calEvents[date]=b.calEvents[date].filter(function(ev){return ev.id!==el.dataset.eventId;});
       touch(page);save();renderBlocks();return;}
     case"cal-open-due":navigate(el.dataset.pageId);return;
+    case"open-apple-help":openModal(appleCalendarHTML(),560);return;
+    case"copy-apple-feed":copyText(APPLE_FEED_URL).then(function(ok){toast(ok?"Feed link copied to clipboard":"Copy failed — link: "+APPLE_FEED_URL);});return;
+    case"cal-export-ics":{
+      const evs=collectCalendarEvents();
+      if(!evs.length){toast("No events to export yet — add some to the calendar first");return;}
+      if(downloadICS("shahril-workspace-calendar.ics",evs))toast("Exported "+evs.length+" events — open the .ics file in Apple Calendar to import");
+      else toast("Export failed in this preview — try again on the live site");
+      return;}
+    case"cal-event-ics":{
+      const b=findBlock(page,el.dataset.blockId);if(!b)return;
+      const date=el.dataset.date||calendarState(b).selected;
+      let ev=null;
+      if(el.dataset.evKind==="due"){
+        const item=((calendarDBItems()[date])||[]).find(function(x){return x.pageId===el.dataset.pageId&&x.rowId===el.dataset.rowId;});
+        if(item)ev={date:date,title:item.title,uid:item.pageId+"-"+item.rowId+"-"+date+"@notely",description:"Due in "+item.pageTitle+(item.status?" · Status: "+item.status:"")+" · From Notely"};
+      }else{
+        const found=((b.calEvents&&b.calEvents[date])||[]).find(function(x){return x.id===el.dataset.eventId;});
+        if(found)ev={date:date,title:found.title,uid:String(found.id)+"@notely",description:"From Notely · "+(page.title||"Untitled")};
+      }
+      if(!ev){toast("Event not found");return;}
+      const slug=String(ev.title||"event").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"event";
+      if(downloadICS(slug+".ics",[ev]))toast("Downloaded — open it in Apple Calendar to add this event");
+      else toast("Export failed in this preview — try again on the live site");
+      return;}
     /* format */
     case"format":{
       if(guardLocked())return;
