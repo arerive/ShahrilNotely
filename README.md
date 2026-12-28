@@ -12,8 +12,10 @@ picture** (it replaces the home icon at the top of the homepage) and a
 **banner image** (shown across the top of the homepage instead of the gold &
 blue gradient). The calendar sits at the top of the homepage dashboard, and
 every tab starts empty — calendar, Tasks, Health & Fitness, Family &
-Lifestyle, Ibadah, Product Roadmap and Reading List have no items yet; add
-your own in each tab.
+Lifestyle, Ibadah and Product Roadmap have no items yet; add your own in
+each tab. Below the homepage dashboard are quick-access links
+to every tab (Tasks, Calendar, Health & Fitness, Family & Lifestyle,
+Ibadah, Product Roadmap, Settings).
 
 > Note: this is a front-end demo site. Each visitor's edits save in **their own
 > browser** (localStorage). There is no server/database, so data does not sync
