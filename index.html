@@ -767,13 +767,18 @@ let state;
 try{const raw=store.get(STORAGE_KEY);state=raw?JSON.parse(raw):null;}catch(e){state=null;}
 if(!state||!Array.isArray(state.pages)||!state.pages.length)state=seedState();
 let expandedSet=new Set(state.expanded||[]);
+const SYNC_KEY="notely-sync-v1";
+let syncConfig={token:"",gistId:"",enabled:false,lastRemoteTs:0,lastContentHash:"",lastStatus:"Not synced yet"};
+try{const _sr=store.get(SYNC_KEY);if(_sr){const _sc=JSON.parse(_sr);if(_sc)syncConfig=Object.assign(syncConfig,_sc);}}catch(e){}
+function saveSyncCfg(){try{store.set(SYNC_KEY,JSON.stringify(syncConfig));}catch(e){}}
+let syncTimer=null,syncInFlight=false,syncApplying=false;
 let ui={dbFilter:"",commentsOpen:false,calEdit:null};
 let slash={open:false,blockId:null,query:"",selected:0,filtered:[]};
 let searchState={q:"",selected:0,results:[]};
 let dragBlockId=null,dragRowId=null,suppressBlockMenuUntil=0;
 let toastAction=null;
 
-function save(){state.expanded=[...expandedSet];state.currentPageId=currentPageId;try{store.set(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
+function save(){state.expanded=[...expandedSet];state.currentPageId=currentPageId;state.syncUpdatedAt=Date.now();try{store.set(STORAGE_KEY,JSON.stringify(state));}catch(e){}scheduleSyncPush();}
 let currentPageId=state.currentPageId&&state.pages.some(p=>p.id===state.currentPageId&&!p.trashed)?state.currentPageId:state.pages.find(p=>!p.trashed)?.id;
 document.documentElement.dataset.theme=state.theme==="dark"?"dark":"light";
 function getPage(id){return state.pages.find(p=>p.id===id);}
@@ -1971,6 +1976,7 @@ function settingsPanelHTML(){
     +'<input class="text-field settings-ws-name" value="'+esc(state.workspaceName||"")+'" placeholder="My Workspace">'
     +'<div class="field-label">Theme</div>'
     +'<div class="seg"><button data-action="set-theme" data-theme-val="light" class="'+(theme==="light"?"active":"")+'">☀️ Light</button><button data-action="set-theme" data-theme-val="dark" class="'+(theme==="dark"?"active":"")+'">🌙 Dark</button></div>'
+    +syncSettingsHTML()
     +'<div class="field-label">Your data</div>'
     +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" data-action="export-data">⬇ Export workspace (.json)</button><button class="btn" data-action="import-data">⬆ Import workspace (.json)</button><button class="btn danger" data-action="reset-data">Reset workspace</button></div>'
     +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Notely stores everything locally in this browser (localStorage). Export a backup before clearing site data. Cross-device: export on one device, then Import the file on the other — importing replaces the current workspace on that device.</p>';
@@ -2033,6 +2039,106 @@ function refreshAfterImageChange(msg){
   if(root&&root.innerHTML){const card=root.querySelector(".modal-card");if(card)card.innerHTML=settingsHTML();}
   toast(msg);
 }
+function syncHashOf(obj){
+  try{
+    const c=Object.assign({},obj);delete c.syncUpdatedAt;
+    const str=JSON.stringify(c);let h=5381;
+    for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;
+    return String(h);
+  }catch(e){return "";}
+}
+function setSyncStatus(msg){
+  syncConfig.lastStatus=msg;saveSyncCfg();
+  const el=$("#syncStatus");if(el)el.textContent=msg;
+}
+function syncHeaders(){
+  return {"Authorization":"Bearer "+syncConfig.token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
+}
+function syncSettingsHTML(){
+  const c=syncConfig;
+  return '<div class="field-label">Automatic sync (GitHub Gist)</div>'
+    +'<p style="color:var(--muted);font-size:12.5px;line-height:1.55;margin:0 0 8px">Optional. Create a GitHub token with only the <b>gist</b> scope (GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token, tick only <b>gist</b>), paste it here on each device, and your workspace syncs automatically via a private gist. The token is stored only in this browser — keep it secret. On other devices, paste the same token and the Gist ID shown here after your first sync.</p>'
+    +'<input type="password" class="text-field" id="syncTokenInput" placeholder="GitHub token (ghp_…)" value="'+esc(c.token||"")+'" autocomplete="off">'
+    +'<input type="text" class="text-field" id="syncGistInput" placeholder="Gist ID (auto-filled after first sync)" value="'+esc(c.gistId||"")+'" style="margin-top:8px" autocomplete="off">'
+    +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px"><input type="checkbox" id="syncEnabledInput"'+(c.enabled?" checked":"")+'> Automatic sync</label>'
+    +'<div style="display:flex;gap:9px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn primary" data-action="sync-now">Sync now</button><span id="syncStatus" style="color:var(--muted);font-size:12.5px">'+esc(c.lastStatus||"Not synced yet")+'</span></div>';
+}
+async function syncFetchGistContent(){
+  const res=await fetch("https://api.github.com/gists/"+encodeURIComponent(syncConfig.gistId),{headers:syncHeaders()});
+  if(!res.ok)throw new Error("gist fetch "+res.status);
+  const j=await res.json();
+  const f=j&&j.files&&j.files["workspace.json"];
+  return f?f.content:null;
+}
+async function syncPush(){
+  if(syncInFlight||!syncConfig.token)return false;
+  syncInFlight=true;setSyncStatus("Syncing…");
+  try{
+    const payload=JSON.stringify(state);
+    if(!syncConfig.gistId){
+      const res=await fetch("https://api.github.com/gists",{method:"POST",headers:syncHeaders(),body:JSON.stringify({description:"Shahril Workspace sync (automatic — please do not edit manually)",public:false,files:{"workspace.json":{content:payload}}})});
+      if(!res.ok)throw new Error("gist create "+res.status);
+      const j=await res.json();
+      syncConfig.gistId=j.id;
+      const gi=$("#syncGistInput");if(gi)gi.value=syncConfig.gistId;
+    }else{
+      const res=await fetch("https://api.github.com/gists/"+encodeURIComponent(syncConfig.gistId),{method:"PATCH",headers:syncHeaders(),body:JSON.stringify({files:{"workspace.json":{content:payload}}})});
+      if(!res.ok)throw new Error("gist update "+res.status);
+    }
+    syncConfig.lastRemoteTs=state.syncUpdatedAt||0;
+    syncConfig.lastContentHash=syncHashOf(state);
+    saveSyncCfg();
+    setSyncStatus("Synced "+new Date().toLocaleTimeString());
+    return true;
+  }catch(e){setSyncStatus("Sync failed — check token / gist ID");return false;}
+  finally{syncInFlight=false;}
+}
+async function syncPull(){
+  if(syncInFlight||!syncConfig.token||!syncConfig.gistId)return false;
+  syncInFlight=true;
+  try{
+    const content=await syncFetchGistContent();
+    if(!content)return false;
+    const remote=JSON.parse(content);
+    if(!remote||!Array.isArray(remote.pages)||!remote.pages.length)return false;
+    const rts=remote.syncUpdatedAt||0;
+    if(rts===(syncConfig.lastRemoteTs||0))return false;
+    const neverSynced=!syncConfig.lastContentHash;
+    const localChanged=syncHashOf(state)!==(syncConfig.lastContentHash||"");
+    const localTs=state.syncUpdatedAt||0;
+    if(neverSynced||!localChanged||rts>localTs){
+      syncApplying=true;
+      state=remote;
+      expandedSet=new Set(state.expanded||[]);
+      currentPageId=(state.currentPageId&&state.pages.some(function(pg){return pg.id===state.currentPageId&&!pg.trashed;}))?state.currentPageId:null;
+      ui.calEdit=null;ui.commentsOpen=false;
+      document.documentElement.dataset.theme=state.theme==="dark"?"dark":"light";
+      ensureCurrentPage();
+      save();renderAll();
+      syncApplying=false;
+      syncConfig.lastRemoteTs=rts;
+      syncConfig.lastContentHash=syncHashOf(state);
+      saveSyncCfg();
+      setSyncStatus("Updated from another device");
+      return true;
+    }
+    return false;
+  }catch(e){setSyncStatus("Sync failed — check token / gist ID");return false;}
+  finally{syncInFlight=false;syncApplying=false;}
+}
+async function syncNow(manual){
+  if(!syncConfig.token){if(manual)toast("Enter your GitHub token in Settings → Automatic sync first");return false;}
+  const pulled=await syncPull();
+  if(pulled){if(manual)toast("Sync done — latest copy loaded");return true;}
+  const pushed=await syncPush();
+  if(manual)toast(pushed?"Sync done":"Sync failed — check token / gist ID in Settings");
+  return pushed;
+}
+function scheduleSyncPush(){
+  if(!syncConfig.enabled||!syncConfig.token||syncApplying)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){syncNow(false);},2000);
+}
 function settingsHTML(){
   const theme=state.theme||"light";
   return'<button class="modal-x" data-action="close-modal">'+svgIcon("x",16)+"</button><div class=\"modal-pad\">"
@@ -2042,6 +2148,7 @@ function settingsHTML(){
     +'<input class="text-field" id="wsNameInput" value="'+esc(state.workspaceName||"")+'" placeholder="My Workspace">'
     +'<div class="field-label">Theme</div>'
     +'<div class="seg"><button data-action="set-theme" data-theme-val="light" class="'+(theme==="light"?"active":"")+'">☀️ Light</button><button data-action="set-theme" data-theme-val="dark" class="'+(theme==="dark"?"active":"")+'">🌙 Dark</button></div>'
++syncSettingsHTML()
     +'<div class="field-label">Your data</div>'
     +'<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" data-action="export-data">⬇ Export workspace (.json)</button><button class="btn" data-action="import-data">⬆ Import workspace (.json)</button><button class="btn danger" id="resetBtn" data-action="reset-data">Reset workspace</button></div>'
     +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Notely stores everything locally in this browser (localStorage). Export a backup before clearing site data. Cross-device: export on one device, then Import the file on the other — importing replaces the current workspace on that device.</p>'
@@ -2244,6 +2351,7 @@ function handleAction(action,el,e){
         setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Workspace exported");
       }catch(err){toast("Export failed in this preview — try opening the downloaded file in a browser");}
       return;}
+    case"sync-now":syncNow(true);return;
     case"import-data":{
       const input=document.createElement("input");
       input.type="file";input.accept=".json,application/json";
@@ -2711,6 +2819,9 @@ document.addEventListener("input",e=>{
   // search input
   if(t.id==="searchInput"){searchState.q=t.value;searchState.selected=0;renderSearchResults(t.value);return;}
   // db filter
+  if(t.id==="syncTokenInput"){syncConfig.token=t.value.trim();saveSyncCfg();return;}
+  if(t.id==="syncGistInput"){syncConfig.gistId=t.value.trim();saveSyncCfg();return;}
+  if(t.id==="syncEnabledInput"){syncConfig.enabled=!!t.checked;saveSyncCfg();setSyncStatus(syncConfig.enabled?"Automatic sync on":"Automatic sync off");if(syncConfig.enabled)syncNow(false);return;}
   if(t.id==="dbFilter"){ui.dbFilter=t.value;renderDatabase(true);return;}
   // workspace name
   if(t.id==="wsNameInput"||(t.classList&&t.classList.contains("settings-ws-name"))){state.workspaceName=t.value;save();$("#wsName").textContent=t.value||"Workspace";if(!state.profilePic)$("#wsAvatar").textContent=(t.value||"W").trim().charAt(0).toUpperCase()||"W";return;}
@@ -3050,6 +3161,7 @@ if(window.innerWidth<760)$("#app").classList.add("sidebar-hidden");
 ensureCurrentPage();
 save();
 renderAll();
+if(syncConfig.enabled&&syncConfig.token&&syncConfig.gistId)setTimeout(function(){syncPull();},1200);
 {const h=(location.hash||"").replace("#","");if(h&&getPage(h)&&!getPage(h).trashed&&h!==currentPageId)navigate(h);}
 </script>
 <script>
