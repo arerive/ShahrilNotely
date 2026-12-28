@@ -697,18 +697,9 @@ function seedState(){
   function dbRow(cols,title,vals){const cells={};cols.forEach(c=>cells[c.id]="");cells[cols[0].id]=title;Object.assign(cells,vals||{});return{id:uid(),cells:cells};}
   const colsWithTitle=function(cols){return[{id:"c_name",name:"Name",type:"title",options:[]}].concat(cols);};
   const rc=colsWithTitle(roadmapCols);
-  const roadmap={columns:rc,rows:[
-    dbRow(rc,"Design system refresh",{c_status:"Done",c_priority:"High",c_effort:8,c_due:"2026-12-10",c_owner:"Maya Chen"}),
-    dbRow(rc,"Launch marketing site",{c_status:"In progress",c_priority:"High",c_effort:5,c_due:"2027-01-15",c_owner:"Alex Morgan"}),
-    dbRow(rc,"Mobile app beta",{c_status:"In progress",c_priority:"High",c_effort:13,c_due:"2027-02-01",c_owner:"Sam Lee"}),
-    dbRow(rc,"Dark mode everywhere",{c_status:"Done",c_priority:"Medium",c_effort:3,c_due:"2026-12-20",c_owner:"Jordan Park"}),
-    dbRow(rc,"API v2 migration",{c_status:"Not started",c_priority:"Medium",c_effort:8,c_due:"2027-02-20",c_owner:"Priya Nair"}),
-    dbRow(rc,"Onboarding revamp",{c_status:"Not started",c_priority:"Low",c_effort:5,c_due:"",c_owner:""})]};
+  const roadmap={columns:rc,rows:[]};
   const bc=colsWithTitle(readingCols);
-  const reading={columns:bc,rows:[
-    dbRow(bc,"The Design of Everyday Things",{r_status:"Reading",r_author:"Don Norman",r_rating:4}),
-    dbRow(bc,"Building a Second Brain",{r_status:"Finished",r_author:"Tiago Forte",r_rating:5}),
-    dbRow(bc,"Deep Work",{r_status:"Not started",r_author:"Cal Newport",r_rating:""})]};
+  const reading={columns:bc,rows:[]};
   const _seedDate=new Date(now);
   const _plus=function(n){return isoFromDate(new Date(now+n*day));};
   const _monthEnd=isoFromDate(new Date(_seedDate.getFullYear(),_seedDate.getMonth()+1,0));
@@ -724,34 +715,19 @@ function seedState(){
     {id:"h_status",name:"Status",type:"select",options:["Planned","Done"]},
     {id:"h_date",name:"Date",type:"date",options:[]},
     {id:"h_value",name:"Duration (min) / Weight (kg)",type:"number",options:[]}]);
-  const healthDB={columns:healthCols,rows:[
-    dbRow(healthCols,"Upper body gym session",{h_category:"Gym workout",h_status:"Planned",h_date:_plus(1),h_value:60}),
-    dbRow(healthCols,"Evening walk — 30 minutes",{h_category:"Walking",h_status:"Done",h_date:_plus(0),h_value:30}),
-    dbRow(healthCols,"Weekly weigh-in",{h_category:"Weight tracking",h_status:"Planned",h_date:_plus(0),h_value:""}),
-    dbRow(healthCols,"Cardio — cycling session",{h_category:"Cardio",h_status:"Planned",h_date:_plus(2),h_value:25}),
-    dbRow(healthCols,"Core workout",{h_category:"Gym workout",h_status:"Done",h_date:_plus(-1),h_value:20})]};
+  const healthDB={columns:healthCols,rows:[]};
   const familyCols=colsWithTitle([
     {id:"f_category",name:"Category",type:"select",options:["Family schedule","School activity","Family commitment","Travel","Home management","Important date"]},
     {id:"f_status",name:"Status",type:"select",options:["Planned","Done"]},
     {id:"f_date",name:"Date",type:"date",options:[]},
     {id:"f_notes",name:"Notes",type:"text",options:[]}]);
-  const familyDB={columns:familyCols,rows:[
-    dbRow(familyCols,"Family dinner gathering",{f_category:"Family schedule",f_status:"Planned",f_date:_plus(0),f_notes:""}),
-    dbRow(familyCols,"Parent-teacher meeting at school",{f_category:"School activity",f_status:"Planned",f_date:_plus(3),f_notes:""}),
-    dbRow(familyCols,"Attend family wedding reception",{f_category:"Family commitment",f_status:"Planned",f_date:_plus(12),f_notes:""}),
-    dbRow(familyCols,"Family vacation trip planning",{f_category:"Travel",f_status:"Planned",f_date:_plus(14),f_notes:"Plan itinerary and bookings"}),
-    dbRow(familyCols,"Service aircond and house cleaning",{f_category:"Home management",f_status:"Planned",f_date:_plus(5),f_notes:""}),
-    dbRow(familyCols,"Important family date — anniversary celebration",{f_category:"Important date",f_status:"Planned",f_date:_plus(10),f_notes:""})]};
+  const familyDB={columns:familyCols,rows:[]};
   const ibadahCols=colsWithTitle([
     {id:"i_type",name:"Type",type:"select",options:["Quran reading","Book reading"]},
     {id:"i_status",name:"Status",type:"select",options:["In progress","Done"]},
     {id:"i_date",name:"Date",type:"date",options:[]},
     {id:"i_notes",name:"Notes",type:"text",options:[]}]);
-  const ibadahDB={columns:ibadahCols,rows:[
-    dbRow(ibadahCols,"Daily Quran reading portion",{i_type:"Quran reading",i_status:"In progress",i_date:_plus(0),i_notes:""}),
-    dbRow(ibadahCols,"Book reading — current book, 20 pages",{i_type:"Book reading",i_status:"In progress",i_date:_plus(0),i_notes:"Continue where you left off"}),
-    dbRow(ibadahCols,"Quran reading — Friday family reading",{i_type:"Quran reading",i_status:"Planned",i_date:_plus(_fridayDelta),i_notes:""}),
-    dbRow(ibadahCols,"Finish current book chapter",{i_type:"Book reading",i_status:"Planned",i_date:_plus(2),i_notes:""})]};
+  const ibadahDB={columns:ibadahCols,rows:[]};
   const pages=[
     {id:"p2",title:"Product Roadmap",icon:"🚀",cover:GRADIENTS[1].css,parentId:null,favorite:true,trashed:false,locked:false,isDatabase:true,dbView:"board",database:roadmap,blocks:[],comments:[],shares:[],createdAt:now-18*day,updatedAt:now-day},
     {id:"p4",title:"Personal Home",icon:"🏠",cover:GRADIENTS[10].css,parentId:null,favorite:true,trashed:false,locked:true,isDatabase:false,dbView:"table",comments:[],shares:[],createdAt:now-15*day,updatedAt:now-2*day,
@@ -801,7 +777,7 @@ function seedState(){
         B("todo","Sam: draft API migration plan"),
         B("todo","Alex: book the retrospective room")]}
   ];
-  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
+  return{version:1,workspaceName:"Shahril Workspace",theme:"light",currentPageId:"p4",homeCalendarAdded:true,personalHomeHomepageV1:true,homeDashboardV1:true,goldBlueTemplateV1:true,emptyCalendarV1:true,settingsTabV1:true,clearTasksV1:true,clearAllTabsV1:true,profilePic:"",bannerPic:"",expanded:["p4"],pages:pages};
 }
 
 /* ================= State ================= */
@@ -979,6 +955,14 @@ function ensureClearedTasks(){
   if(tp&&tp.database)tp.database.rows=[];
 }
 ensureClearedTasks();
+function ensureClearedAllTabs(){
+  if(state.clearAllTabsV1)return;
+  state.clearAllTabsV1=true;
+  state.pages.forEach(function(p){
+    if(p.isDatabase&&p.database)p.database.rows=[];
+  });
+}
+ensureClearedAllTabs();
 
 /* ================= Block tree helpers ================= */
 function* walkBlocks(list){for(const b of list){yield b;if(b.children&&b.children.length)yield*walkBlocks(b.children);}}
